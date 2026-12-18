@@ -155,7 +155,7 @@ window.W = window.W || {};
       guarantee: 180,
       muhurat: '11:00 – 13:00',
       summary:
-        'The bride\u2019s family begin with Ganesh puja at 07:00 and the tel ceremony at 07:30, which is why the varmala is 10:30 rather than 10:00: bridal hair and makeup needs about three hours, plus a hair wash after the oil. Ask the pandit to confirm the muhurat in writing — published panchangs list the 2 February vivah muhurat from 17:47 (Delhi), and Abhijit muhurat in Udaipur is about 12:26–13:10. Vidaai follows lunch at 14:30, the traditional order: wedding, vidaai, then a reception hosted by the groom\u2019s family.',
+        'The bride\u2019s family begin with Ganesh puja at 07:00 and the tel ceremony at 07:30, which is why the varmala is 10:30 rather than 10:00: bridal hair and makeup needs about three hours, plus a hair wash after the oil. Ask the pandit to confirm the muhurat in writing — published panchangs list the 2 February vivah muhurat from 17:47 (Delhi), and Abhijit muhurat in Udaipur is about 12:26–13:10. Lunch runs until 15:00 and vidaai is at 15:00, then a reception hosted by the groom\u2019s family.',
       ops: [
         ['05:00', 'Décor team completes the mandap. The structure goes up overnight while the after-party is in the banquet hall; flowers dressed from 05:00, signed off by 08:00.'],
         ['07:45', 'Bride\u2019s hair and makeup 07:45–10:30, straight after the tel and a hair wash. Groom ready by 09:00, sehra by 09:10.'],
@@ -315,7 +315,7 @@ window.W = window.W || {};
         bride: ['Our family performs too — if you are in it, tell the choreographer.', 'हमारे परिवार की प्रस्तुति भी है — अगर आप उसमें हैं, तो कोरियोग्राफ़र को बता दीजिए।']
       },
       ops: 'You are running the sangeet outdoors until 22:00. The legal cut-off for outdoor sound is 22:00 (Noise Rules 2000, rule 5(2)) and Udaipur police have seized equipment at weddings — move inside on time and keep the indoor rig ready.' },
-    { id: 'dinner1', fn: 'sangeet', date: '2027-02-01', start: '20:00', end: '22:00', meal: true,
+    { id: 'dinner1', fn: 'sangeet', date: '2027-02-01', start: '20:00', end: '23:00', open: true, meal: true,
       t: ['Dinner', 'रात्रि भोज'],
       where: ['The lawn', 'लॉन'],
       note: ['Open through the sangeet.',
@@ -378,11 +378,11 @@ window.W = window.W || {};
       note: ['Kanyadaan, seven pheras, sindoor, and the mangalsutra—witness the sacred rituals that unite them forever. The muhurat waits for none, so please be seated on time.',
         'कन्यादान, सात फेरे, सिंदूर और मंगलसूत्र—वे पवित्र रस्में देखिए जो उन्हें सदा के लिए जोड़ती हैं। मुहूर्त किसी की प्रतीक्षा नहीं करता, इसलिए कृपया समय पर अपना स्थान ग्रहण कर लें।'],
       ops: 'Pandit to confirm the muhurat in writing. Published panchangs list the 2 Feb vivah muhurat from 17:47 (Delhi); Abhijit muhurat in Udaipur is about 12:26–13:10. Time the pheras themselves inside the window he gives.' },
-    { id: 'lunch2', fn: 'phere', date: '2027-02-02', start: '13:00', end: '14:30', meal: true,
+    { id: 'lunch2', fn: 'phere', date: '2027-02-02', start: '13:00', end: '15:00', meal: true,
       t: ['Wedding lunch', 'विवाह का भोज'],
       where: ['Beside the mandap', 'मंडप के पास'],
       note: ['Served as the pheras close.', 'फेरे संपन्न होते ही भोजन।'] },
-    { id: 'vidaai', fn: 'phere', date: '2027-02-02', start: '14:30', end: '15:00', key: true, art: 'vidaai', alarm: 15,
+    { id: 'vidaai', fn: 'phere', date: '2027-02-02', start: '15:00', key: true, art: 'vidaai', alarm: 15,
       t: ['Vidaai', 'विदाई'],
       where: ['The hotel porch', 'होटल का पोर्च'],
       note: ['A loving farewell and a million blessings for the journey ahead.',
@@ -390,7 +390,7 @@ window.W = window.W || {};
       role: {
         groom: ['Vaibhav’s mother welcomes Mahak home with the griha pravesh, at the family suite.', 'वैभव की माँ परिवार के सुइट में गृह प्रवेश कराकर महक का स्वागत करेंगी।']
       },
-      ops: 'Decorated car or doli at the porch by 14:15; a thali of rice for the bride; the groom\u2019s mother ready for griha pravesh at the family suite.' },
+      ops: 'Decorated car or doli at the porch by 14:45; a thali of rice for the bride; the groom\u2019s mother ready for griha pravesh at the family suite.' },
     { id: 'rest2', date: '2027-02-02', start: '15:00', end: '19:00', sheet: 'phere', who: 'stay', planner: true,
       t: ['Rest', 'विश्राम'],
       where: ['Your room', 'आपका कमरा'],
@@ -399,8 +399,8 @@ window.W = window.W || {};
     { id: 'reception', fn: 'reception', date: '2027-02-02', start: '19:00', end: '23:00', open: true, key: true, art: 'reception', alarm: 30,
       t: ['Reception', 'रिसेप्शन'],
       where: ['The lawn', 'लॉन'],
-      note: ['Introducing Mr. & Mrs.—we invite you to dine, mingle, and celebrate their happily ever after.',
-        'मिस्टर और मिसेज़ का परिचय—आइए, भोजन कीजिए, मिलिए, और उनकी सदा की ख़ुशी का जश्न मनाइए।'],
+      note: ['Introducing Mrs. & Mr. Bhatnagar—we invite you to dine, mingle, and celebrate their happily ever after.',
+        'मिसेज़ और मिस्टर भटनागर का परिचय—आइए, भोजन कीजिए, मिलिए, और उनकी सदा की ख़ुशी का जश्न मनाइए।'],
       forBride: { start: '20:00', open: true },
       role: { groom: ['Our family hosts the reception — please come a little early to welcome everyone.', 'रिसेप्शन हमारे परिवार की ओर से है — सबके स्वागत के लिए थोड़ा पहले पहुँचिए।'] } },
 

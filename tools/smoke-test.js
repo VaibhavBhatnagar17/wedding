@@ -700,6 +700,7 @@ check('sagaai is on 31 January, and 1 February evening is sangeet, dinner, then 
     throw new Error('dinner should be listed below the sangeet');
   }
   if (ev('afterparty').start !== '22:00' || ev('afterparty').end !== '00:00') throw new Error('after-party should be 10 to midnight');
+  if (ev('dinner1').start !== '20:00' || !ev('dinner1').open) throw new Error('dinner should be 8 pm onwards');
   if (!/12 AM/.test(ev('afterparty').note[0]) || /1 AM/.test(ev('afterparty').note[0])) throw new Error(ev('afterparty').note[0]);
   if (!/banquet hall/i.test(ev('afterparty').where[0])) throw new Error('the after-party must be indoors');
 });
@@ -738,6 +739,8 @@ check('baraat, milni, varmala and phere chain on 2 Feb', function () {
 
 check('vidaai follows the wedding lunch and comes before the reception', function () {
   var v = ev('vidaai');
+  if (ev('lunch2').start !== '13:00' || ev('lunch2').end !== '15:00') throw new Error('lunch should be 1 to 3');
+  if (v.start !== '15:00' || v.end) throw new Error('vidaai should be at 3 pm');
   if (!(mins(v.start) >= mins(ev('lunch2').end))) throw new Error('vidaai overlaps lunch');
   if (!(endAbs(v) <= abs(ev('reception').date, ev('reception').start))) throw new Error('vidaai runs into the reception');
 });
@@ -931,7 +934,7 @@ check('Mahak\'s card names her grandparents and the three days before Udaipur', 
       phere: /muhurat waits for none/i,
       vidaai: /loving farewell/i,
       bf3: /final round of hugs/i,
-      reception: /Introducing Mr/
+      reception: /Introducing Mrs\. & Mr\. Bhatnagar/
     };
     Object.keys(sharedLine).forEach(function (id) {
       if (!sharedLine[id].test(ev(id).note[0])) throw new Error(id + ' is not using the shared description: ' + ev(id).note[0]);
