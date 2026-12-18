@@ -125,7 +125,8 @@ window.W = window.W || {};
 
       'toast.ics': 'Calendar file downloaded — open it to add every event, with reminders.',
       'toast.copied': 'Invitation link copied.', 'toast.nocopy': 'Copy the link from the address bar to share.',
-      'toast.name': 'Please tell us your name.', 'toast.copiedReply': 'Copied — paste it to us on WhatsApp.',
+      'toast.name': 'Please tell us your name.', 'toast.phone': 'Please enter a 10-digit mobile number.',
+      'toast.copiedReply': 'Copied — paste it to us on WhatsApp.',
       'share.text': 'We are getting married in Udaipur! 1 & 2 February 2027. Details and RSVP:'
     },
 
@@ -242,7 +243,8 @@ window.W = window.W || {};
 
       'toast.ics': 'कैलेंडर फ़ाइल डाउनलोड हो गई — खोलकर सारे कार्यक्रम रिमाइंडर के साथ जोड़ें।',
       'toast.copied': 'निमंत्रण का लिंक कॉपी हो गया।', 'toast.nocopy': 'साझा करने के लिए ऊपर से लिंक कॉपी करें।',
-      'toast.name': 'कृपया अपना नाम बताइए।', 'toast.copiedReply': 'कॉपी हो गया — व्हाट्सऐप पर हमें भेज दीजिए।',
+      'toast.name': 'कृपया अपना नाम बताइए।', 'toast.phone': 'कृपया 10 अंकों का मोबाइल नंबर लिखें।',
+      'toast.copiedReply': 'कॉपी हो गया — व्हाट्सऐप पर हमें भेज दीजिए।',
       'share.text': 'हमारा विवाह उदयपुर में है! 1 एवं 2 फ़रवरी 2027। पूरा कार्यक्रम और उत्तर देने के लिए:'
     }
   };

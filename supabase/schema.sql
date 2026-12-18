@@ -270,6 +270,10 @@ $$;
 -- ═══════════════════════ public RSVP submission ═══════════════════════
 -- Write-only: the caller gets back nothing but success, so the inbox
 -- cannot be read by visitors.
+--
+-- A 10-digit number already on the guest list updates that row's reply.
+-- A new number is added to the guest list, so a reply from someone who
+-- was not invited by name still shows up for the couple.
 
 create or replace function public.submit_rsvp(
   p_name text, p_phone text, p_city text, p_side text, p_attending text,
@@ -281,6 +285,19 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  v_phone text := public.norm_phone(p_phone);
+  v_rsvp text := case
+    when p_attending ilike 'yes%' then 'Yes'
+    when p_attending ilike '%cannot%' then 'No'
+    else 'Maybe'
+  end;
+  v_side text := case
+    when p_side in ('Bride', 'Groom', 'Both') then p_side
+    else 'Bride'
+  end;
+  v_fns text[] := coalesce(p_functions, array[]::text[]);
+  v_coming boolean := coalesce(p_attending, '') ilike 'yes%';
 begin
   if coalesce(trim(p_name), '') = '' then
     raise exception 'name is required';
@@ -290,7 +307,7 @@ begin
     name, phone, city, side, attending, adults, kids,
     functions, diet, arrival, mode, travel_detail, notes
   ) values (
-    left(trim(p_name), 120), public.norm_phone(p_phone), left(coalesce(p_city, ''), 80),
+    left(trim(p_name), 120), v_phone, left(coalesce(p_city, ''), 80),
     left(coalesce(p_side, ''), 20), left(coalesce(p_attending, ''), 80),
     greatest(0, least(30, coalesce(p_adults, 0))),
     greatest(0, least(30, coalesce(p_kids, 0))),
@@ -299,16 +316,47 @@ begin
     left(coalesce(p_notes, ''), 1000)
   );
 
-  -- If they're already on the list, mirror the reply onto their row.
-  update public.guests g
-     set rsvp = case
-                  when p_attending ilike 'yes%' then 'Yes'
-                  when p_attending ilike '%cannot%' then 'No'
-                  else 'Maybe'
-                end
-   where g.phone = public.norm_phone(p_phone)
-     and public.norm_phone(p_phone) is not null
-     and public.norm_phone(p_phone) <> '';
+  -- Phone is the only key. Without 10 digits there is nothing to attach
+  -- the reply to, so the inbox row above is the whole record.
+  if v_phone ~ '^[0-9]{10}$' then
+    update public.guests g
+       set rsvp = v_rsvp
+     where g.phone = v_phone;
+
+    if not found then
+      begin
+        insert into public.guests (
+          phone, name, side, grp, city, adults, kids, diet, rsvp,
+          inv_haldi, inv_sangeet, inv_phere, inv_reception,
+          arrival, mode, travel_detail, notes
+        ) values (
+          v_phone,
+          left(trim(p_name), 120),
+          v_side,
+          'RSVP',
+          nullif(left(trim(coalesce(p_city, '')), 80), ''),
+          greatest(0, least(30, coalesce(p_adults, 1))),
+          greatest(0, least(30, coalesce(p_kids, 0))),
+          coalesce(nullif(left(trim(coalesce(p_diet, '')), 40), ''), 'Veg'),
+          v_rsvp,
+          v_coming and 'haldi' = any(v_fns),
+          v_coming and 'sangeet' = any(v_fns),
+          v_coming and 'phere' = any(v_fns),
+          v_coming and 'reception' = any(v_fns),
+          p_arrival,
+          nullif(left(trim(coalesce(p_mode, '')), 30), ''),
+          nullif(left(trim(coalesce(p_travel_detail, '')), 120), ''),
+          nullif(left(trim(coalesce(p_notes, '')), 1000), '')
+        );
+      exception
+        when unique_violation then
+          -- Two replies for a brand-new number arrived together.
+          update public.guests g
+             set rsvp = v_rsvp
+           where g.phone = v_phone;
+      end;
+    end if;
+  end if;
 
   return true;
 end;

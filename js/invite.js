@@ -611,10 +611,23 @@
 
   function fnLabel(f) { return I.pick([f.name, f.nameHi]); }
 
+  /* Sagda, parsaadi and the mehndi are Mahak's family's. The sagaai is on
+     both cards. They sit ahead of the four celebrations everyone is asked about. */
+  function rsvpFunctions() {
+    const ids = SIDE === 'bride'
+      ? ['sagda', 'parsaadi', 'mehndi', 'sagaai']
+      : ['sagaai'];
+    const extras = ids.map(function (id) {
+      const ev = D.programme.find(function (e) { return e.id === id; });
+      return { id: id, name: ev.t[0], nameHi: ev.t[1] };
+    });
+    return extras.concat(D.functions.filter(function (f) { return f.publicInvite; }));
+  }
+
   function renderRsvp() {
     const host = $('#rsvp-card');
     if (!host) return;
-    const shownFns = D.functions.filter(function (f) { return f.publicInvite; });
+    const shownFns = rsvpFunctions();
 
     const fnBoxes = el('div', { class: 'rsvp-fns' }, shownFns.map(function (f) {
       return el('label', { class: 'check' }, [
@@ -689,8 +702,9 @@
   /* The form keeps whatever the guest has typed when the language changes:
      only its labels move, through data-i18n, plus the function names here. */
   function relabelRsvp() {
+    const choices = rsvpFunctions();
     $$('#rsvp-card [data-fn]').forEach(function (s) {
-      const f = D.functions.find(function (x) { return x.id === s.getAttribute('data-fn'); });
+      const f = choices.find(function (x) { return x.id === s.getAttribute('data-fn'); });
       if (f) s.textContent = fnLabel(f);
     });
   }
@@ -754,6 +768,12 @@
     if (!r.name) {
       U.toast(I.t('toast.name'), 'warn');
       form.querySelector('[name=name]').focus();
+      return;
+    }
+    if ((W.db && W.db.normPhone ? W.db.normPhone(r.phone) : '').length !== 10) {
+      U.toast(I.t('toast.phone'), 'warn');
+      const phone = form.querySelector('[name=phone]');
+      if (phone) phone.focus();
       return;
     }
     const btn = form.querySelector('button[type=submit]');
