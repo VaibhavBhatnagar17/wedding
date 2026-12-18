@@ -16,8 +16,8 @@
 window.W = window.W || {};
 
 window.W.config = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  SUPABASE_URL: 'https://kzueknbvyzfmzcdpxyva.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_lo6OhfkXuAMxb_vVL4deTw_TgqXK776',
 
   /* Shown to guests who can't find themselves in the list. */
   helpName: 'Vaibhav',
