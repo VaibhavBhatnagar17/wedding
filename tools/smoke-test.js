@@ -643,12 +643,12 @@ function endAbs(e) {
 var DEVA = /[\u0900-\u097F]/;
 
 check('every event has an id, a date on the wedding days, and a time', function () {
-  var seen = {}, home = ['2027-02-01', '2027-02-02', '2027-02-03'];
-  var before = { sagda: '2027-01-18', parsaadi: '2027-01-26', mehndi: '2027-01-31' };
+  var seen = {}, home = ['2027-01-31', '2027-02-01', '2027-02-02', '2027-02-03'];
+  var before = { sagda: '2027-01-18', parsaadi: '2027-01-26', mehndi: '2027-01-30' };
   P.forEach(function (e) {
     if (seen[e.id]) throw new Error('duplicate id ' + e.id);
     seen[e.id] = 1;
-    var when = { sagda: ['12:00', ''], parsaadi: ['12:30', '16:00'], mehndi: ['16:00', '20:00'] };
+    var when = { sagda: ['12:00', ''], parsaadi: ['12:30', '16:00'], mehndi: ['12:00', ''] };
     if (before[e.id]) {
       if (e.date !== before[e.id] || e.side !== 'bride' || e.start !== when[e.id][0] || (e.end || '') !== when[e.id][1]) {
         throw new Error(e.id + ' should be ' + when[e.id].join('–') + ' on ' + before[e.id]);
@@ -685,13 +685,16 @@ check('the hotel opens at 8 on 1 Feb, and the haldi starts at 11', function () {
   if (ev('haldi').start !== '11:00') throw new Error('haldi starts at ' + ev('haldi').start);
 });
 
-check('1 Feb evening runs the ring ceremony, sangeet, dinner, then the after-party', function () {
+check('sagaai is on 31 January, and 1 February evening is sangeet, dinner, then the after-party', function () {
   if (P.some(function (e) { return e.id === 'folk' || /rajasthani folk/i.test(e.t[0]); })) throw new Error('the folk evening is back');
+  if (P.some(function (e) { return e.date === '2027-02-01' && /ring ceremony/i.test(e.t[0]); })) throw new Error('the ring ceremony is still on 1 February');
+  var s = ev('sagaai');
+  if (s.t[0] !== 'Sagaai' || s.date !== '2027-01-31' || s.start !== '18:00' || s.end) throw new Error('sagaai should be 6 pm on 31 January');
+  if (s.side) throw new Error('sagaai should be on both cards');
+  if (s.where[0] !== 'Hotel Khumani, Bhuwana') throw new Error(s.where[0]);
+  if (!/grace of our elders/i.test(s.note[0])) throw new Error(s.note[0]);
   var order = ['sagaai', 'sangeet', 'dinner1', 'afterparty'].map(function (id) { return abs(ev(id).date, ev(id).start); });
   for (var i = 1; i < order.length; i++) if (!(order[i] > order[i - 1])) throw new Error('evening out of order');
-  if (ev('sagaai').t[0] !== 'Ring Ceremony' || ev('sagaai').start !== '18:00' || ev('sagaai').end !== '19:00') {
-    throw new Error('ring ceremony times');
-  }
   if (ev('sangeet').start !== '19:00' || ev('sangeet').end !== '22:00') throw new Error('sangeet should be 7 to 10');
   if (!(abs(ev('dinner1').date, ev('dinner1').start) > abs(ev('sangeet').date, ev('sangeet').start))) {
     throw new Error('dinner should be listed below the sangeet');
@@ -887,9 +890,7 @@ check('there is no bar, and nothing a guest reads mentions drinks', function () 
   if (W.data.budget.some(function (b) { return /\bbar\b/i.test(b.head); })) throw new Error('a bar line survives in the budget');
 });
 
-check('the ring ceremony is the moment they make it official, with a live singer booked', function () {
-  var s = ev('sagaai');
-  if (s.t[0] !== 'Ring Ceremony' || !/make it official/i.test(s.note[0])) throw new Error('ring ceremony: ' + s.note[0]);
+check('the sagaai still has its singer booked for the evening', function () {
   if (!W.data.budget.some(function (b) { return /singer/i.test(b.head); })) throw new Error('no budget line for the singer');
 });
 
@@ -919,12 +920,12 @@ check('Mahak\'s card names her grandparents and the three days before Udaipur', 
     if (!/Late Shaanti Devi Kalra/.test(I.t('card.brideGrandparents')) || !/Late Gelaram ji Kalra/.test(I.t('card.brideGrandparents'))) throw new Error(I.t('card.brideGrandparents'));
     if (/Late\./.test(I.t('card.brideGrandparents'))) throw new Error('the stop after Late is back');
     if (!/Sagda/.test(I.t('prog.lead'))) throw new Error('the bride programme lead still starts at the hotel');
-    if (I.t('prog.day.2027-01-18') !== 'Day one' || I.t('prog.day.2027-02-01') !== 'Day four') throw new Error('1 February is still day one on Mahak\'s card');
+    if (I.t('prog.day.2027-01-18') !== 'Day one' || I.t('prog.day.2027-01-31') !== 'Day four' || I.t('prog.day.2027-02-01') !== 'Day five') throw new Error('31 January should be day four on Mahak\'s card');
     if (!/see you on time/.test(I.t('prog.cal'))) throw new Error('calendar line: ' + I.t('prog.cal'));
     var sharedLine = {
       haldi: /splash of yellow/i,
-      sagaai: /make it official/i,
-      dinner1: /ring ceremony/i,
+      sagaai: /grace of our elders/i,
+      dinner1: /through the sangeet/i,
       sangeet: /both sides of the aisle/i,
       afterparty: /till 12 AM/,
       phere: /muhurat waits for none/i,
@@ -935,7 +936,7 @@ check('Mahak\'s card names her grandparents and the three days before Udaipur', 
     Object.keys(sharedLine).forEach(function (id) {
       if (!sharedLine[id].test(ev(id).note[0])) throw new Error(id + ' is not using the shared description: ' + ev(id).note[0]);
     });
-    if (ev('haldi').role.bride || ev('sagaai').role.bride || ev('vidaai').role.bride || (ev('phere').role && ev('phere').role.bride)) throw new Error('Mahak\'s card still has a family part on haldi, sagaai, phere or vidaai');
+    if (ev('haldi').role.bride || (ev('sagaai').role && ev('sagaai').role.bride) || ev('vidaai').role.bride || (ev('phere').role && ev('phere').role.bride)) throw new Error('Mahak\'s card still has a family part on haldi, sagaai, phere or vidaai');
     if (!ev('tel').planner || !ev('milni').forBride.hide) throw new Error('tel and milni should be off Mahak\'s card');
     if (ev('ganesh').end !== '09:00') throw new Error('ganesh should run until 9');
     if (ev('baraat').forBride.t[0] !== 'Baraat Swagat' || ev('baraat').forBride.start !== '10:00' || ev('baraat').forBride.end !== '10:30') throw new Error('baraat swagat times');
@@ -952,7 +953,8 @@ check('Mahak\'s card names her grandparents and the three days before Udaipur', 
     });
     if (ev('sagda').where[0] !== 'Jhulelal Bhawan, Shakti Nagar') throw new Error(ev('sagda').where[0]);
     if (ev('parsaadi').where[0] !== 'Bohra Ganesh Ji Temple') throw new Error(ev('parsaadi').where[0]);
-    if (ev('mehndi').where[0] !== 'Sector-5') throw new Error(ev('mehndi').where[0]);
+    if (ev('mehndi').where[0] !== 'Hotel Maple Residence, Sector-5') throw new Error(ev('mehndi').where[0]);
+    if (ev('mehndi').date !== '2027-01-30' || ev('mehndi').start !== '12:00') throw new Error('mehndi should be noon on 30 January');
     var ics = W.util.buildICS([{ uid: 's', date: '2027-01-18', start: '12:00', end: '', title: 'Sagda', location: 'Jhulelal Bhawan, Shakti Nagar' }]);
     if (!/DTSTART:20270118T120000/.test(ics)) throw new Error('sagda should start at noon');
     if (/Hotel Khumani/.test(ics)) throw new Error('the January ceremonies are not at the hotel');

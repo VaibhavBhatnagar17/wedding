@@ -376,7 +376,7 @@ def task_check(tab):
     time.sleep(2.6)
 
     n_prog = tab.eval("W.invite.programme.length")
-    check("three days render (1, 2 and the 3 Feb checkout)", tab.eval("document.querySelectorAll('.pday').length") == 3)
+    check("four days render (31 Jan, 1 Feb, 2 Feb and the checkout)", tab.eval("document.querySelectorAll('.pday').length") == 4)
     check("every programme event renders", tab.eval("document.querySelectorAll('.ev').length") == n_prog,
           (tab.eval("document.querySelectorAll('.ev').length"), n_prog))
     check("every painted moment on this card", tab.eval("document.querySelectorAll('.ev--art img').length")
@@ -567,11 +567,11 @@ def task_check(tab):
     check("the two cards have no console errors", len(errs) == 0, errs[:3])
 
     print("live day")
-    tab.goto(base() + "/index.html?open=1&now=2027-02-01T18:10", settle=2.6)
+    tab.goto(base() + "/index.html?open=1&now=2027-02-01T20:10", settle=2.6)
     live = tab.eval("""(function(){var n=document.getElementById('now');
-      return {hidden: n.hidden, text: n.innerText, cur: !!document.querySelector('#ev-sagaai.is-now')};})()""")
-    check("the ribbon shows what is happening now", not live["hidden"] and "Ring Ceremony" in live["text"], live)
-    check("and what is next", "Sangeet" in live["text"], live)
+      return {hidden: n.hidden, text: n.innerText, cur: !!document.querySelector('#ev-sangeet.is-now')};})()""")
+    check("the ribbon shows what is happening now", not live["hidden"] and "Sangeet" in live["text"], live)
+    check("and what is next", "After-party" in live["text"], live)
     check("the current event is highlighted in the programme", live["cur"], live)
     tab.goto(base() + "/index.html?open=1&now=2026-12-01T10:00", settle=2.0)
     check("the ribbon stays hidden before the wedding", tab.eval("document.getElementById('now').hidden"))

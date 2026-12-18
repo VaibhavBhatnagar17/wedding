@@ -94,12 +94,12 @@ window.W = window.W || {};
     },
     {
       id: 'sangeet',
-      name: 'Ring Ceremony, Sangeet & After-party', nameHi: 'रिंग सेरेमनी, संगीत और आफ़्टर-पार्टी',
+      name: 'Sangeet & After-party', nameHi: 'संगीत और आफ़्टर-पार्टी',
       tagline: 'One long, glorious night', taglineHi: 'एक लंबी, शानदार रात',
-      blurb: 'At six we dance our way into the rings, the families take the floor at seven, and at ten the party moves into the banquet hall until midnight.',
-      blurbHi: 'शाम 6 बजे नाचते हुए रिंग सेरेमनी, 7 बजे परिवारों का संगीत — और रात 10 से 12 बजे तक बैंक्वेट हॉल में पार्टी।',
+      blurb: 'The families take the floor at seven, and at ten the party moves into the banquet hall until midnight.',
+      blurbHi: 'शाम 7 बजे परिवारों का संगीत — और रात 10 से 12 बजे तक बैंक्वेट हॉल में पार्टी।',
       date: '2027-02-01',
-      start: '18:00',
+      start: '19:00',
       end: '00:00',
       area: 'The lawn · banquet hall', areaHi: 'लॉन · बैंक्वेट हॉल',
       guests: 180,
@@ -109,10 +109,10 @@ window.W = window.W || {};
       perPlate: 700,
       guarantee: 180,
       summary:
-        'The ring ceremony is at 18:00: the couple\u2019s own performance with their friends, ending in the rings, with a live singer beside the stage. The families perform from 19:00, dinner is open through the sangeet, and at 22:00 the party moves indoors to the banquet hall until midnight. There is no bar: the evening is dry.',
+        'The families perform from 19:00, dinner is open through the sangeet, and at 22:00 the party moves indoors to the banquet hall until midnight. There is no bar: the evening is dry.',
       ops: [
         ['17:00', 'Lighting test at 17:00 — sunset is 18:19, and you cannot aim a fixture in the dark.'],
-        ['17:30', 'Live singer\u2019s sound check beside the stage; the couple\u2019s dance group in place by 17:50, rings and shagun trays on stage.'],
+        ['18:30', 'Sound check on the lawn, and the performers in place before the sangeet at 19:00.'],
         ['21:45', 'DJ and late-night snacks ready in the banquet hall. Outdoor sound off at 22:00, when the sangeet ends.']
       ],
       decor: [
@@ -266,11 +266,16 @@ window.W = window.W || {};
       where: ['Bohra Ganesh Ji Temple', 'बोहरा गणेश जी मंदिर'],
       note: ['Join us as we share a blessed meal and celebrate new beginnings.',
         'हमारे साथ यह पवित्र भोजन कीजिए, और नई शुरुआत का उत्सव मनाइए।'] },
-    { id: 'mehndi', date: '2027-01-31', start: '16:00', end: '20:00', key: true, art: 'mehndi', who: 'bride', side: 'bride', away: true,
+    { id: 'mehndi', date: '2027-01-30', start: '12:00', key: true, art: 'mehndi', who: 'bride', side: 'bride', away: true,
       t: ['Mehndi', 'मेहंदी'],
-      where: ['Sector-5', 'सेक्टर-5'],
-      note: ['An evening of henna, music, and sweet memories in the making.',
-        'मेहंदी, संगीत, और बनती हुई प्यारी यादों की एक शाम।'] },
+      where: ['Hotel Maple Residence, Sector-5', 'होटल मैपल रेजिडेंस, सेक्टर-5'],
+      note: ['Henna, music, and sweet memories in the making.',
+        'मेहंदी, संगीत, और बनती हुई प्यारी यादें।'] },
+    { id: 'sagaai', date: '2027-01-31', start: '18:00', key: true, art: 'sagaai', alarm: 20, sheet: 'sangeet',
+      t: ['Sagaai', 'सगाई'],
+      where: ['Hotel Khumani, Bhuwana', 'होटल खुमानी, भुवाणा'],
+      note: ['With the grace of our elders and love in our hearts, two families come together as one—join us for the Sagaai ceremony.',
+        'बड़ों की कृपा और दिलों में प्रेम के साथ, दो परिवार एक हो रहे हैं—सगाई की रस्म में हमारे साथ आइए।'] },
 
     { id: 'rooms', date: '2027-02-01', start: '08:00', sheet: 'haldi', who: 'stay',
       t: ['Rooms open · check in', 'कमरे तैयार · चेक-इन'],
@@ -300,15 +305,6 @@ window.W = window.W || {};
       where: ['Your room · the rooftop pool', 'आपका कमरा · छत का स्विमिंग पूल'],
       note: ['Wash off the haldi, rest, and dress for the evening. Sunset is at 6:19.',
         'हल्दी धोइए, आराम कीजिए और शाम के लिए तैयार हो जाइए। सूर्यास्त 6:19 बजे।'] },
-    { id: 'sagaai', fn: 'sangeet', date: '2027-02-01', start: '18:00', end: '19:00', key: true, art: 'sagaai', alarm: 20, seated: '17:50',
-      t: ['Ring Ceremony', 'रिंग सेरेमनी'],
-      where: ['The lawn — the stage', 'लॉन — मंच'],
-      note: ['Love, laughter, and a little bit of sparkle—join us as they make it official.',
-        'प्यार, हँसी और थोड़ी सी चमक—आइए, जब वे इसे पक्का करें।'],
-      role: {
-        groom: ['After the rings, our family blesses Mahak with the shagun.', 'अँगूठी के बाद हमारा परिवार महक को शगुन देकर आशीर्वाद देगा।']
-      },
-      ops: 'The couple\u2019s dance runs about 40 minutes and ends on the rings. Book the singer early and rehearse the last song with them.' },
     { id: 'sangeet', fn: 'sangeet', date: '2027-02-01', start: '19:00', end: '22:00', key: true, art: 'sangeet', alarm: 10,
       t: ['Sangeet', 'संगीत'],
       where: ['The lawn', 'लॉन'],
@@ -322,8 +318,8 @@ window.W = window.W || {};
     { id: 'dinner1', fn: 'sangeet', date: '2027-02-01', start: '20:00', end: '22:00', meal: true,
       t: ['Dinner', 'रात्रि भोज'],
       where: ['The lawn', 'लॉन'],
-      note: ['Open from the ring ceremony right through the sangeet.',
-        'रिंग सेरेमनी से लेकर संगीत तक खुला रहेगा।'] },
+      note: ['Open through the sangeet.',
+        'संगीत तक खुला रहेगा।'] },
     { id: 'afterparty', fn: 'sangeet', date: '2027-02-01', start: '22:00', end: '00:00', key: true, art: 'afterparty',
       t: ['After-party', 'आफ़्टर-पार्टी'],
       where: ['The banquet hall', 'बैंक्वेट हॉल'],
@@ -701,7 +697,7 @@ window.W = window.W || {};
 
   const announcements = [
     { title: 'The venue is Hotel Khumani', created_at: '2026-10-25',
-      body: 'Everything happens at Hotel Khumani on the Bhuwana Bypass, Udaipur. Haldi, the ring ceremony, sangeet ' +
+      body: 'Everything happens at Hotel Khumani on the Bhuwana Bypass, Udaipur. The sagaai is on 31 January; haldi, sangeet ' +
             'and the after-party on 1 February; baraat, varmala, phere, vidaai and the reception on 2 February.' }
   ];
 
@@ -766,13 +762,17 @@ window.W = window.W || {};
       let m = Number(p[0]) * 60 + Number(p[1] || 0);
       if (m < 240) m += 1440;
       if (e.date && e.date > base) m += 2880;
+      if (e.date && e.date < base) m -= 2880;
       return m;
     }
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     functions.forEach(function (f) {
       const rows = programme
         .filter(function (e) { return (e.fn || e.sheet) === f.id; })
         .map(function (e) {
-          const when = e.date !== f.date ? e.start + ' (' + Number(e.date.slice(8)) + ' Feb)' : e.start;
+          const when = e.date !== f.date
+            ? e.start + ' (' + Number(e.date.slice(8)) + ' ' + MONTHS[Number(e.date.slice(5, 7)) - 1] + ')'
+            : e.start;
           const guest = e.t[0] + (e.end ? ' ' + e.start + '–' + e.end : '') + ' · ' + e.where[0];
           return { time: e.start, date: e.date, row: [when, guest, e.ops || ''] };
         });
