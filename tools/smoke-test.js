@@ -374,6 +374,18 @@ check('rsvp inbox writes and reads back', function () {
   if (list.length !== 1 || list[0].name !== 'Web Reply') throw new Error('inbox broken');
 });
 
+check('the same name and phone updates the RSVP row', function () {
+  W.store.clearRsvps();
+  W.store.submitRsvp({ name: 'Sharma Family', phone: '98765 43210', attending: 'Yes, joyfully', adults: 2 });
+  W.store.submitRsvp({ name: '  sharma   family ', phone: '+91 9876543210', attending: 'Sadly, cannot make it', adults: 0 });
+  W.store.submitRsvp({ name: 'Other Family', phone: '9876543210', attending: 'Yes, joyfully', adults: 4 });
+  var list = W.store.readRsvps();
+  if (list.length !== 2) throw new Error('expected 2 rows, got ' + list.length);
+  var sharma = list.filter(function (r) { return /sharma/i.test(r.name); })[0];
+  if (!sharma || sharma.adults !== 0 || sharma.attending.indexOf('cannot') < 0) throw new Error('the matching row was not updated');
+  if (sharma.phone !== '9876543210') throw new Error('phone was not normalised: ' + sharma.phone);
+});
+
 check('backup export and restore preserve the guest list', function () {
   var before = W.store.get().guests.length;
   var captured = JSON.stringify({ state: W.store.get() });

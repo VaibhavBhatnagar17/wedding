@@ -113,8 +113,12 @@ create table if not exists public.rsvps (
   travel_detail text,
   notes         text,
   merged        boolean default false,
-  created_at    timestamptz not null default now()
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
 );
+
+-- Existing projects created before updated_at existed.
+alter table public.rsvps add column if not exists updated_at timestamptz not null default now();
 
 -- ═══════════════════════ row level security ═══════════════════════
 -- On, with no policies for anon. Everything must go through the
@@ -271,9 +275,9 @@ $$;
 -- Write-only: the caller gets back nothing but success, so the inbox
 -- cannot be read by visitors.
 --
--- A 10-digit number already on the guest list updates that row's reply.
--- A new number is added to the guest list, so a reply from someone who
--- was not invited by name still shows up for the couple.
+-- The same name and mobile number updates that inbox row. A new person
+-- is inserted. A 10-digit number already on the guest list updates that
+-- guest when the name matches too; a new number is added to the guest list.
 
 create or replace function public.submit_rsvp(
   p_name text, p_phone text, p_city text, p_side text, p_attending text,
@@ -298,27 +302,78 @@ declare
   end;
   v_fns text[] := coalesce(p_functions, array[]::text[]);
   v_coming boolean := coalesce(p_attending, '') ilike 'yes%';
+  v_name text;
+  v_id uuid;
 begin
   if coalesce(trim(p_name), '') = '' then
     raise exception 'name is required';
   end if;
+  v_name := left(regexp_replace(trim(p_name), '\s+', ' ', 'g'), 120);
 
-  insert into public.rsvps (
-    name, phone, city, side, attending, adults, kids,
-    functions, diet, arrival, mode, travel_detail, notes
-  ) values (
-    left(trim(p_name), 120), v_phone, left(coalesce(p_city, ''), 80),
-    left(coalesce(p_side, ''), 20), left(coalesce(p_attending, ''), 80),
-    greatest(0, least(30, coalesce(p_adults, 0))),
-    greatest(0, least(30, coalesce(p_kids, 0))),
-    p_functions, left(coalesce(p_diet, ''), 40), p_arrival,
-    left(coalesce(p_mode, ''), 30), left(coalesce(p_travel_detail, ''), 120),
-    left(coalesce(p_notes, ''), 1000)
-  );
-
-  -- Phone is the only key. Without 10 digits there is nothing to attach
-  -- the reply to, so the inbox row above is the whole record.
+  -- Same person writing again updates their inbox row. A different name on
+  -- the same number, or a reply with no number, stays a separate row.
   if v_phone ~ '^[0-9]{10}$' then
+    select r.id into v_id
+    from public.rsvps r
+    where r.phone = v_phone
+      and lower(regexp_replace(trim(r.name), '\s+', ' ', 'g')) = lower(v_name)
+    order by r.created_at desc
+    limit 1;
+  end if;
+
+  if v_id is not null then
+    update public.rsvps
+       set name = v_name,
+           city = left(coalesce(p_city, ''), 80),
+           side = left(coalesce(p_side, ''), 20),
+           attending = left(coalesce(p_attending, ''), 80),
+           adults = greatest(0, least(30, coalesce(p_adults, 0))),
+           kids = greatest(0, least(30, coalesce(p_kids, 0))),
+           functions = p_functions,
+           diet = left(coalesce(p_diet, ''), 40),
+           arrival = p_arrival,
+           mode = left(coalesce(p_mode, ''), 30),
+           travel_detail = left(coalesce(p_travel_detail, ''), 120),
+           notes = left(coalesce(p_notes, ''), 1000),
+           updated_at = now()
+     where id = v_id;
+  else
+    insert into public.rsvps (
+      name, phone, city, side, attending, adults, kids,
+      functions, diet, arrival, mode, travel_detail, notes
+    ) values (
+      v_name, v_phone, left(coalesce(p_city, ''), 80),
+      left(coalesce(p_side, ''), 20), left(coalesce(p_attending, ''), 80),
+      greatest(0, least(30, coalesce(p_adults, 0))),
+      greatest(0, least(30, coalesce(p_kids, 0))),
+      p_functions, left(coalesce(p_diet, ''), 40), p_arrival,
+      left(coalesce(p_mode, ''), 30), left(coalesce(p_travel_detail, ''), 120),
+      left(coalesce(p_notes, ''), 1000)
+    );
+  end if;
+
+  -- A 10-digit number already on the guest list updates that row when the
+  -- name matches too. A different name only refreshes the reply status.
+  if v_phone ~ '^[0-9]{10}$' then
+    update public.guests g
+       set rsvp = v_rsvp,
+           adults = greatest(0, least(30, coalesce(p_adults, g.adults))),
+           kids = greatest(0, least(30, coalesce(p_kids, g.kids))),
+           diet = coalesce(nullif(left(trim(coalesce(p_diet, '')), 40), ''), g.diet),
+           city = coalesce(nullif(left(trim(coalesce(p_city, '')), 80), ''), g.city),
+           side = v_side,
+           arrival = coalesce(p_arrival, g.arrival),
+           mode = coalesce(nullif(left(trim(coalesce(p_mode, '')), 30), ''), g.mode),
+           travel_detail = coalesce(nullif(left(trim(coalesce(p_travel_detail, '')), 120), ''), g.travel_detail),
+           notes = coalesce(nullif(left(trim(coalesce(p_notes, '')), 1000), ''), g.notes),
+           inv_haldi = v_coming and 'haldi' = any(v_fns),
+           inv_sangeet = v_coming and 'sangeet' = any(v_fns),
+           inv_phere = v_coming and 'phere' = any(v_fns),
+           inv_reception = v_coming and 'reception' = any(v_fns)
+     where g.phone = v_phone
+       and lower(regexp_replace(trim(g.name), '\s+', ' ', 'g')) = lower(v_name);
+
+    if not found then
     update public.guests g
        set rsvp = v_rsvp
      where g.phone = v_phone;
@@ -355,6 +410,7 @@ begin
              set rsvp = v_rsvp
            where g.phone = v_phone;
       end;
+    end if;
     end if;
   end if;
 

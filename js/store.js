@@ -326,13 +326,38 @@ window.W = window.W || {};
 
   const RSVP_KEY = 'vm-wedding-rsvp-v1';
 
+  function replyName(n) {
+    return String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  function replyPhone(p) {
+    const d = String(p || '').replace(/\D/g, '');
+    return d.length > 10 ? d.slice(-10) : d;
+  }
+
   function submitRsvp(entry) {
     // Written to its own key so the guest-facing page never touches planner state.
-    // Swap this one function for a fetch() to Google Sheets / Supabase to collect
-    // responses centrally — everything else keeps working unchanged.
+    // The same name and mobile number updates that row; a new person is appended.
     let list = [];
     try { list = JSON.parse(localStorage.getItem(RSVP_KEY) || '[]'); } catch (e) { list = []; }
-    list.push(Object.assign({ id: U.uid('r'), at: new Date().toISOString() }, entry));
+    const phone = replyPhone(entry.phone);
+    const name = replyName(entry.name);
+    let hit = -1;
+    if (phone.length === 10 && name) {
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (replyPhone(list[i].phone) === phone && replyName(list[i].name) === name) {
+          hit = i;
+          break;
+        }
+      }
+    }
+    const now = new Date().toISOString();
+    const row = Object.assign({}, hit >= 0 ? list[hit] : { id: U.uid('r'), at: now }, entry, {
+      phone: phone || entry.phone || '',
+      updatedAt: now
+    });
+    if (hit >= 0) list[hit] = row;
+    else list.push(row);
     try { localStorage.setItem(RSVP_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ }
     return list.length;
   }

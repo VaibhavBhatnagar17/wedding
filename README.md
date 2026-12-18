@@ -217,7 +217,8 @@ One row per **family or party**, not per person — that is how caterers and hot
 ## Collecting RSVPs
 
 With Supabase connected, replies from the invitation form land in the `rsvps`
-table, and if the number is already on your guest list their row is updated
+table. Sending the form again with the same name and mobile number updates
+that row instead of adding another one, and a matching guest row is updated
 too. Without it, replies are saved in the guest's own browser — so in practice
 most RSVPs will arrive by phone and WhatsApp and you will type them into the
 Guests screen, which is fine.
