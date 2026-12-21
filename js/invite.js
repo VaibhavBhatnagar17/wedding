@@ -99,7 +99,7 @@
     function remember(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* ignore */ } }
     function ensure() {
       if (audio) return audio;
-      audio = new Audio('assets/audio/shehnai.m4a');
+      audio = new Audio('assets/audio/shehnai.m4a?v=kesariya');
       audio.loop = true;
       audio.preload = 'auto';
       audio.volume = 0;
