@@ -21,8 +21,8 @@ window.W = window.W || {};
 
       'names.pair': 'Vaibhav & Mahak', 'names.pair@bride': 'Mahak & Vaibhav',
       'gate.sub': 'Udaipur · February 2027',
-      'gate.hint': 'Tap the seal to open',
-      'gate.aria': 'Break the seal and open the invitation',
+      'gate.hint': 'Hold the seal to open',
+      'gate.aria': 'Hold the seal to open the invitation',
 
       'card.pre': 'With the blessings of our elders,<br>the Bhatnagar family invites you to the wedding of',
       'card.pre@bride': 'With the blessings of our elders,<br>the Kalra family invites you to the wedding of',
@@ -100,6 +100,7 @@ window.W = window.W || {};
       'rsvp.lead': 'All you need to do is share your details, and you are all set.',
       'rsvp.popLead': 'All you need to do is share your details, and you are all set.',
       'rsvp.open': 'Leave your name and number',
+      'rsvp.doneBtn': 'You are all set',
       'rsvp.name': 'Your name (or family name)', 'rsvp.namePh': 'e.g. Ved Prakash Bhatnagar',
       'rsvp.phone': 'Mobile number', 'rsvp.phonePh': '10 digits',
       'rsvp.city': 'City you travel from', 'rsvp.cityPh': 'e.g. Delhi',
@@ -144,8 +145,8 @@ window.W = window.W || {};
 
       'names.pair': 'वैभव और महक', 'names.pair@bride': 'महक और वैभव',
       'gate.sub': 'उदयपुर · फ़रवरी 2027',
-      'gate.hint': 'खोलने के लिए मुहर छुएँ',
-      'gate.aria': 'मुहर तोड़कर निमंत्रण खोलें',
+      'gate.hint': 'खोलने के लिए मुहर दबाए रखें',
+      'gate.aria': 'निमंत्रण खोलने के लिए मुहर दबाए रखें',
 
       'card.pre': 'बड़ों के आशीर्वाद से,<br>भटनागर परिवार आपको इस शुभ विवाह में सादर आमंत्रित करता है',
       'card.pre@bride': 'बड़ों के आशीर्वाद से,<br>कालरा परिवार आपको इस शुभ विवाह में सादर आमंत्रित करता है',
@@ -223,6 +224,7 @@ window.W = window.W || {};
       'rsvp.lead': 'आपको बस अपनी जानकारी देनी है, और आप निश्चिंत रहिए।',
       'rsvp.popLead': 'आपको बस अपनी जानकारी देनी है, और आप निश्चिंत रहिए।',
       'rsvp.open': 'नाम और नंबर लिखें',
+      'rsvp.doneBtn': 'आप निश्चिंत रहिए',
       'rsvp.name': 'आपका नाम (या परिवार का नाम)', 'rsvp.namePh': 'जैसे वेद प्रकाश भटनागर',
       'rsvp.phone': 'मोबाइल नंबर', 'rsvp.phonePh': '10 अंक',
       'rsvp.city': 'आप किस शहर से आ रहे हैं', 'rsvp.cityPh': 'जैसे दिल्ली',

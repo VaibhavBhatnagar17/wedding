@@ -68,6 +68,7 @@ html.lang-hi .card h4 { font-size: 20px; }
 /* ═════════════════ the wax seal ═════════════════ */
 
 .seal {
+  --hold: 0;
   position: relative; display: block;
   width: clamp(118px, 26vw, 156px); aspect-ratio: 1;
   margin: 0 auto 22px; padding: 0; cursor: pointer;
@@ -75,7 +76,17 @@ html.lang-hi .card h4 { font-size: 20px; }
   filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)) drop-shadow(0 2px 3px rgba(0, 0, 0, .5));
   animation: seal-breathe 3.2s ease-in-out infinite;
   transition: transform .35s var(--ease-back);
+  touch-action: none;
 }
+.seal::after {
+  content: '';
+  position: absolute; inset: -8px; border-radius: 50%;
+  background: conic-gradient(var(--gold-lit) calc(var(--hold) * 360deg), rgba(232, 200, 106, .18) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  pointer-events: none;
+}
+.seal.is-holding { transform: scale(.98); }
 .seal:hover { transform: scale(1.05) rotate(-2deg); }
 .seal:focus-visible { outline: 2px solid var(--gold-lit); outline-offset: 8px; }
 .seal::before {
@@ -270,7 +281,8 @@ html.menu-open .nav { z-index: 80; }
   background: var(--parchment);
   box-shadow: var(--shadow);
 }
-.ev__arch img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 1.6s var(--ease-out); }
+.ev__arch picture, .ev__arch img { width: 100%; height: 100%; object-fit: cover; }
+.ev__arch img { transform: scale(1.06); transition: transform 1.6s var(--ease-out); }
 .ev__arch::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23c9a227'%3E%3Cpath vector-effect='non-scaling-stroke' stroke-width='5' d='M0 400V128C0 96 18 82 34 74C40 58 54 50 66 52C74 34 92 28 104 34C114 14 132 8 150 0C168 8 186 14 196 34C208 28 226 34 234 52C246 50 260 58 266 74C282 82 300 96 300 128V400'/%3E%3Cpath vector-effect='non-scaling-stroke' stroke-width='1.2' stroke-opacity='.8' d='M12 400V134C12 108 28 96 42 89C47 75 59 68 70 70C77 54 93 49 104 54C113 36 130 30 150 22C170 30 187 36 196 54C207 49 223 54 230 70C241 68 253 75 258 89C272 96 288 108 288 134V400'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
@@ -469,6 +481,7 @@ html.lang-hi .ev--line .ev__title { font-size: 1.35rem; }
 
 .venue__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(30px, 5vw, 70px); align-items: center; }
 .venue__art { margin: 0; position: relative; }
+.venue__art picture, .venue__art img { width: 100%; height: auto; }
 .venue__art img {
   width: 100%; height: auto; border-radius: 12px;
   box-shadow: var(--shadow-lg), 0 0 0 1px rgba(201, 162, 39, .6), 0 0 0 9px var(--ivory), 0 0 0 10px rgba(201, 162, 39, .45);

@@ -161,16 +161,45 @@
       opened = true;
       try { sessionStorage.setItem('vm-opened', '1'); } catch (e) { /* ignore */ }
       Sound.start();
+      seal.classList.remove('is-holding');
+      seal.style.setProperty('--hold', '1');
       // The seal cracks and falls away first; the doors follow it.
       seal.classList.add('is-broken');
       setTimeout(function () { MO.openDoors(gate); }, MO.reduced ? 0 : 520);
     }
 
-    seal.addEventListener('click', function (e) { e.stopPropagation(); open(); });
-    gate.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('[data-lang-toggle]')) return;
-      open();
+    const HOLD = 680;
+    let holdStart = 0, holdRaf = 0;
+    function stopHold() {
+      if (opened) return;
+      holdStart = 0;
+      if (holdRaf) cancelAnimationFrame(holdRaf);
+      holdRaf = 0;
+      seal.classList.remove('is-holding');
+      seal.style.setProperty('--hold', '0');
+    }
+    function tickHold(now) {
+      if (!holdStart || opened) return;
+      const p = Math.min(1, (now - holdStart) / HOLD);
+      seal.style.setProperty('--hold', p.toFixed(3));
+      if (p >= 1) { open(); return; }
+      holdRaf = requestAnimationFrame(tickHold);
+    }
+    function startHold(e) {
+      if (opened) return;
+      if (e && e.button != null && e.button !== 0) return;
+      holdStart = performance.now();
+      seal.classList.add('is-holding');
+      holdRaf = requestAnimationFrame(tickHold);
+    }
+    seal.addEventListener('pointerdown', startHold);
+    seal.addEventListener('pointerup', stopHold);
+    seal.addEventListener('pointerleave', stopHold);
+    seal.addEventListener('pointercancel', stopHold);
+    seal.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
     });
+    seal.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
   }
 
   /* ---------------- language & menu ---------------- */
@@ -184,6 +213,7 @@
       Sound.paint();
       if (fly.ctl) fly.ctl.relabel();
       paintCaps(fly.leg);
+      if (repliedHere()) markRsvpDone();
     });
   }
 
@@ -237,10 +267,13 @@
 
   function renderEvent(e, flip) {
     const art = e.art ? el('figure', { class: 'ev__art' + (flip ? ' is-flip' : '') }, [
-      el('div', { class: 'ev__arch' }, el('img', {
-        src: 'assets/art/art-' + e.art + '.webp?v=hindu', alt: pubTitle(e), width: '600', height: '800',
-        loading: 'lazy', decoding: 'async'
-      }))
+      el('div', { class: 'ev__arch' }, el('picture', {}, [
+        el('source', { type: 'image/avif', srcset: 'assets/art/art-' + e.art + '.avif?v=hindu' }),
+        el('img', {
+          src: 'assets/art/art-' + e.art + '.webp?v=hindu', alt: pubTitle(e), width: '600', height: '800',
+          loading: 'lazy', decoding: 'async'
+        })
+      ]))
     ]) : null;
 
     const chips = [];
@@ -351,11 +384,18 @@
     U.clear(host);
 
     const fig = el('figure', { class: 'venue__art', 'data-reveal': 'arch' }, [
-      el('img', {
-        src: 'assets/art/venue-khumani.webp', alt: I.t('venue.portrait'),
-        srcset: 'assets/art/venue-khumani-640.webp 640w, assets/art/venue-khumani.webp 1024w',
-        sizes: '(max-width: 900px) 92vw, 560px', width: '1024', height: '768', loading: 'lazy', decoding: 'async'
-      }),
+      el('picture', {}, [
+        el('source', {
+          type: 'image/avif',
+          srcset: 'assets/art/venue-khumani-640.avif 640w, assets/art/venue-khumani.avif 1024w',
+          sizes: '(max-width: 900px) 92vw, 560px'
+        }),
+        el('img', {
+          src: 'assets/art/venue-khumani.webp', alt: I.t('venue.portrait'),
+          srcset: 'assets/art/venue-khumani-640.webp 640w, assets/art/venue-khumani.webp 1024w',
+          sizes: '(max-width: 900px) 92vw, 560px', width: '1024', height: '768', loading: 'lazy', decoding: 'async'
+        })
+      ]),
       el('figcaption', { text: I.t('venue.portrait') })
     ]);
 
@@ -756,7 +796,18 @@
     const btn = form.querySelector('button[type=submit]');
     if (btn) btn.disabled = true;
     const send = (W.db && W.db.isConfigured()) ? W.db.submitRsvp(r) : Promise.reject(new Error('not configured'));
-    send.catch(function () { W.store.submitRsvp(r); }).then(function () { showDone(r); });
+    send.catch(function () { W.store.submitRsvp(r); }).then(function () {
+      showDone(r);
+      markRsvpDone();
+    });
+  }
+
+  function markRsvpDone() {
+    $$('[data-rsvp-open]').forEach(function (btn) {
+      btn.classList.add('is-confirmed');
+      const label = btn.querySelector('span') || btn;
+      label.textContent = I.t('rsvp.doneBtn');
+    });
   }
 
   function showDone(r) {
@@ -842,6 +893,7 @@
     initFlight();
     fetchForecast();
     Sound.paint();
+    if (repliedHere()) markRsvpDone();
     setInterval(markNow, 30000);
 
     MO.boot(document);

@@ -136,6 +136,9 @@ body::after {
 .btn--gold { background: var(--gold); border-color: var(--gold); color: var(--night); }
 .btn--gold::before { background: linear-gradient(135deg, #fff3cf, #e8c86a); }
 .btn--gold:hover { color: var(--night); }
+.btn.is-confirmed { background: var(--ok); border-color: var(--ok); color: var(--ivory); }
+.btn.is-confirmed::before { opacity: 0; }
+.btn.is-confirmed:hover { color: var(--ivory); }
 
 .btn--ghost { background: transparent; color: var(--brand); border-color: rgba(110, 21, 38, .35); }
 .btn--ghost:hover { color: var(--night); }
