@@ -97,8 +97,8 @@ window.W = window.W || {};
       'portal.btn': 'Open my details',
 
       'rsvp.eyebrow': 'Please reply', 'rsvp.title': 'RSVP',
-      'rsvp.lead': 'One person from the family is enough. Leave a name and mobile number, and we will call.',
-      'rsvp.popLead': 'One person from the family is enough. We will call this number.',
+      'rsvp.lead': 'All you need to do is share your details, and you are all set.',
+      'rsvp.popLead': 'All you need to do is share your details, and you are all set.',
       'rsvp.open': 'Leave your name and number',
       'rsvp.name': 'Your name (or family name)', 'rsvp.namePh': 'e.g. Ved Prakash Bhatnagar',
       'rsvp.phone': 'Mobile number', 'rsvp.phonePh': '10 digits',
@@ -220,8 +220,8 @@ window.W = window.W || {};
       'portal.btn': 'मेरी जानकारी खोलें',
 
       'rsvp.eyebrow': 'कृपया उत्तर दें', 'rsvp.title': 'उपस्थिति',
-      'rsvp.lead': 'परिवार से एक व्यक्ति काफ़ी है। नाम और मोबाइल नंबर लिख दीजिए, हम फ़ोन कर लेंगे।',
-      'rsvp.popLead': 'परिवार से एक व्यक्ति काफ़ी है। हम इसी नंबर पर फ़ोन करेंगे।',
+      'rsvp.lead': 'आपको बस अपनी जानकारी देनी है, और आप निश्चिंत रहिए।',
+      'rsvp.popLead': 'आपको बस अपनी जानकारी देनी है, और आप निश्चिंत रहिए।',
       'rsvp.open': 'नाम और नंबर लिखें',
       'rsvp.name': 'आपका नाम (या परिवार का नाम)', 'rsvp.namePh': 'जैसे वेद प्रकाश भटनागर',
       'rsvp.phone': 'मोबाइल नंबर', 'rsvp.phonePh': '10 अंक',

@@ -877,7 +877,7 @@ check('every question a guest will ask has an answer on the site', function () {
     ['Is there a hospital nearby?', C.help.some(function (h) { return h.kind === 'hospital' && h.tel; })],
     ['Emergency number', C.help.some(function (h) { return h.tel === '112'; })],
     ['Wi-Fi and parking', faq(/wi-fi/i)],
-    ['By when do I RSVP?', /name and mobile number/.test(dict['rsvp.lead'])],
+    ['By when do I RSVP?', /share your details/.test(dict['rsvp.lead']) && /all set/.test(dict['rsvp.lead'])],
     ['Whose name is the example?', dict['rsvp.namePh'] === 'e.g. Ved Prakash Bhatnagar'
       && W.i18n.DICT.hi['rsvp.namePh'] === 'जैसे वेद प्रकाश भटनागर'],
     ['Can I put it in my calendar?', P.filter(function (e) { return e.alarm; }).length >= 8],
