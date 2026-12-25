@@ -75,6 +75,7 @@ window.W = window.W || {};
     const ctx = o.canvas.getContext('2d', { alpha: false });
     let shape = null, meta = null, ready = false, failed = false;
     let seeking = false, pending = null, lastP = -1, drawn = -1;
+    let blobUrl = null, loadId = 0;
     const pins = [];
 
     function pick() {
@@ -91,10 +92,27 @@ window.W = window.W || {};
 
     function source() {
       shape = pick();
+      const id = ++loadId;
+      const file = DIR + 'flight-' + shape + '.mp4';
       v.poster = DIR + 'flight-' + shape + '-poster.jpg';
-      v.src = DIR + 'flight-' + shape + '.mp4';
       v.preload = 'auto';
-      v.load();
+      // Some hosts, including the live Cloudflare address, ignore byte-range
+      // requests. A blob URL is seekable even then, so the flight can follow
+      // the scroll instead of sitting on the first frame.
+      fetch(file).then(function (r) {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.blob();
+      }).then(function (blob) {
+        if (id !== loadId) return;
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        blobUrl = URL.createObjectURL(blob);
+        v.src = blobUrl;
+        v.load();
+      }).catch(function () {
+        if (id !== loadId) return;
+        v.src = file;
+        v.load();
+      });
     }
 
     function addPins() {

@@ -640,16 +640,37 @@
     renderRsvp();
     pop.hidden = false;
     document.documentElement.classList.add('rsvp-open');
+    // Paint the closed state first, then rise and blur on the next frame.
+    pop.classList.remove('is-open');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { pop.classList.add('is-open'); });
+    });
     if (opts && opts.focus === false) return;
     const name = pop.querySelector('[name=name]');
-    if (name) name.focus();
+    if (name) setTimeout(function () { name.focus(); }, 280);
   }
 
   function closeRsvp() {
     const pop = $('#rsvp-pop');
     if (!pop || pop.hidden) return;
-    pop.hidden = true;
+    pop.classList.remove('is-open');
     document.documentElement.classList.remove('rsvp-open');
+    const finish = function () {
+      if (pop.classList.contains('is-open')) return;
+      pop.hidden = true;
+    };
+    const card = pop.querySelector('.rsvp-pop__card');
+    if (!card || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      finish();
+      return;
+    }
+    const done = function (e) {
+      if (e && e.target !== card) return;
+      card.removeEventListener('transitionend', done);
+      finish();
+    };
+    card.addEventListener('transitionend', done);
+    setTimeout(done, 700);
   }
 
   function maybeOpenRsvpAtEnd() {
