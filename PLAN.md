@@ -1,7 +1,7 @@
 # Vaibhav & Mahak — Udaipur Wedding Plan
 
 **Dates:** 1 Feb (hotel opens 08:00 · Haldi · Folk evening, Sagaai, Sangeet, After-party) · 2 Feb 2027 (Baraat, Varmala, Phere, Vidaai, Reception). Mehndi happens at home beforehand.
-**Phere:** 2 Feb 2027, 11:00 – 13:00 — muhurat to be confirmed by the pandit (see §5)
+**Phere:** 2 Feb 2027, 11:00 – 14:00 — muhurat to be confirmed by the pandit (see §5)
 **Venue:** Hotel Khumani by Hills N Dunes, Plot 2, Bhuwana Bypass, Udaipur — booked
 **City:** Udaipur, Rajasthan
 **Budget:** ₹20,00,000 all-in
@@ -125,9 +125,10 @@ The whole programme now lives in `js/data.js` → `programme`. The invitation, t
 |---|---|---|
 | 08:00 | **Rooms open** — check-in desk live, 2 staff per 100 guests, luggage runners, bag-hold counter | Reception |
 | 08:00–10:30 | Breakfast *(published to 10:30; keep it open quietly until 11:30)* | Restaurant |
-| **11:00–13:30** | **HALDI** — a haldi for each of us, then one together; dhol, flower shower | Lawn |
-| 13:30–15:30 | Lunch, served beside the haldi so nobody changes first | Beside the lawn |
-| 15:30–19:00 | Rest. Lawn reset for the evening by 18:30. Sunset 18:19 | Rooms · rooftop pool |
+| 08:00–09:00 | **Dev Bethani (Ganesh puja)** — bride's family | With the bride's family |
+| **12:00–14:00** | **HALDI** — a haldi for each of us, then one together; dhol, flower shower | Lawn |
+| 14:00–16:00 | Lunch, served beside the haldi so nobody changes first | Beside the lawn |
+| 16:00–19:00 | Rest. Lawn reset for the evening by 18:30. Sunset 18:19 | Rooms · rooftop pool |
 | **19:00–20:00** | **Rajasthani folk evening** — Kalbeliya and Ghoomar; the soft start for late arrivals | Lawn |
 | **20:00–21:00** | **SAGAAI** — our own performance with our friends, ending in the rings, a live singer beside the stage. Guests seated by 19:50. Dinner opens alongside | Lawn — stage |
 | 20:00–23:00 | Dinner — snacks and a full wedding dinner through the sagaai and sangeet | Lawn |
@@ -142,7 +143,6 @@ The whole programme now lives in `js/data.js` → `programme`. The invitation, t
 | Time | What | Where |
 |---|---|---|
 | 05:00–08:00 | Décor team completes the mandap (structure built overnight) | Lawn |
-| 07:00–07:30 | **Ganesh Puja** — bride's family | With the bride's family |
 | 07:30–08:00 | **Tel ceremony** — bride's family; hair wash straight after | With the bride's family |
 | 07:30–09:00 | Breakfast *(published to 09:00; keep it open quietly until 10:00)* | Restaurant |
 | 07:45–10:30 | Bride's hair and makeup. Groom ready by 09:00, sehra by 09:10 | — |
@@ -150,15 +150,15 @@ The whole programme now lives in `js/data.js` → `programme`. The invitation, t
 | **09:30–10:15** | **BARAAT** — dhol, band, ghodi | Porch → lawn gate |
 | 10:15–10:30 | **Milni & dwar puja** | Lawn gate |
 | **10:30–11:00** | **VARMALA** — flower shower | Lawn — stage |
-| **11:00–13:00** | **PHERE** — guests seated by 10:55. Kanyadaan, Granthi Bandhan, Havan, Pheras, Saptapadi, Sindoor & Mangalsutra, Ashirwad | Mandap — the lawn for now; rooftop or garden still to decide |
-| 13:00–14:30 | Wedding lunch | Beside the mandap |
-| **14:30–15:00** | **VIDAAI** — decorated car or doli at the porch; griha pravesh at the family suite | Hotel porch |
-| 15:00–19:00 | Rest. Lawn reset from mandap to reception (650) by 18:30. Bride's reception look 16:00 | Rooms |
+| **11:00–14:00** | **PHERE** — guests seated by 10:55. Kanyadaan, Granthi Bandhan, Havan, Pheras, Saptapadi, Sindoor & Mangalsutra, Ashirwad | Mandap — the lawn for now; rooftop or garden still to decide |
+| 14:00–16:00 | Wedding lunch | Beside the mandap |
+| **16:00** | **VIDAAI** — decorated car or doli at the porch; griha pravesh at the family suite | Hotel porch |
+| 16:00–19:00 | Rest. Lawn reset from mandap to reception (650) by 18:30. Bride's reception look 16:00 | Rooms |
 | **19:00 onwards** | **RECEPTION** — couple enter 19:45, dinner 20:00, two greeting queues, cake and 3 speeches at 21:00. The card says "7 pm onwards" with no closing time; plan staff and the caterer to about 23:00 | Lawn |
 
-**Why the varmala is 10:30, not 10:00.** Bridal hair and makeup needs about three hours, plus a hair wash after the oil of the tel ceremony. With Ganesh puja at 07:00 and tel at 07:30, she can be ready by 10:30 without starting at dawn. The varmala itself needs thirty minutes, not an hour.
+**Why the varmala is 10:30, not 10:00.** Bridal hair and makeup needs about three hours, plus a hair wash after the oil of the tel ceremony. Dev Bethani is at 08:00 on 1 February; tel is at 07:30 on 2 February, so she can be ready by 10:30. The varmala itself needs thirty minutes, not an hour.
 
-**The muhurat.** Published panchangs (Drik Panchang, Purohit, Swarnsiddhi, VedicMatch — all computed for Delhi) give the 2 February 2027 vivah muhurat as **17:47 on 2 Feb to 07:08 on 3 Feb** (Mula nakshatra, Krishna Dwadashi). The 11:00–13:00 phere sits outside that. The daytime option families use is **Abhijit muhurat — about 12:26–13:10 in Udaipur** on that date — so if your pandit works with it, the pheras themselves should fall in that slot, which your 11:00 start allows. The next listed daytime window is 3 Feb, 07:08–12:26. Get the exact window from the pandit in writing.
+**The muhurat.** Published panchangs (Drik Panchang, Purohit, Swarnsiddhi, VedicMatch — all computed for Delhi) give the 2 February 2027 vivah muhurat as **17:47 on 2 Feb to 07:08 on 3 Feb** (Mula nakshatra, Krishna Dwadashi). The 11:00–14:00 phere sits outside that. The daytime option families use is **Abhijit muhurat — about 12:26–13:10 in Udaipur** on that date — so if your pandit works with it, the pheras themselves should fall in that slot, which your 11:00 start allows. The next listed daytime window is 3 Feb, 07:08–12:26. Get the exact window from the pandit in writing.
 
 **Vidaai after the phere** is the traditional order — wedding, vidaai, then a reception hosted by the groom's family — and in daylight it photographs well. At a single hotel it is symbolic: a decorated car or doli loops the drive.
 

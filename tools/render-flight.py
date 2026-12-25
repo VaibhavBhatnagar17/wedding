@@ -38,12 +38,14 @@ SHAPES = {
     "tall": ((900, 1600), (720, 1280)),
 }
 # Satellite detail is expensive to encode; this keeps each film to a few MB.
-RATE = {"wide": "2.6M", "tall": "1.9M"}
+RATE = {"wide": "3.4M", "tall": "2.5M"}
 # Warm the satellite colours towards the page's dusk palette and darken the
 # corners, so the film sits in the maroon section rather than on top of it.
-GRADE = ("eq=contrast=1.06:saturation=1.12:gamma=1.08:brightness=0.015,"
-         "colorbalance=rs=0.05:gs=0.01:bs=-0.05:rm=0.03:bm=-0.03:rh=0.03:bh=-0.02,"
-         "vignette=angle=PI/7")
+# A little more red and a little less green keeps the lakes readable while
+# pulling the city and hills closer to the invitation's maroon and gold.
+GRADE = ("eq=contrast=1.07:saturation=1.05:gamma=1.05:brightness=0.008,"
+         "colorbalance=rs=0.10:gs=-0.03:bs=-0.09:rm=0.08:gm=-0.03:bm=-0.06:rh=0.06:gh=0.00:bh=-0.04,"
+         "vignette=angle=PI/6.5")
 
 
 def ffmpeg():
@@ -109,10 +111,11 @@ def encode(shape, fps):
     src = os.path.join(FRAMES, shape, "%04d.jpg")
     vf = f"scale={w}:{h}:flags=lanczos,{GRADE}"
     mp4 = os.path.join(OUT, f"flight-{shape}.mp4")
-    # A keyframe every two seconds keeps a replay quick; no audio track.
+    # A keyframe every few frames keeps scroll-seeking quick without the
+    # blocky look of an all-intra encode at this bitrate. No audio track.
     subprocess.run([ff, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", src, "-vf", vf + ",format=yuv420p",
                     "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-maxrate", RATE[shape], "-bufsize", RATE[shape],
-                    "-g", str(fps * 2), "-profile:v", "high",
+                    "-g", "8", "-keyint_min", "8", "-sc_threshold", "0", "-profile:v", "high",
                     "-movflags", "+faststart", "-an", mp4], check=True)
     frames = sorted(os.listdir(os.path.join(FRAMES, shape)))
     subprocess.run([ff, "-y", "-loglevel", "error", "-i", os.path.join(FRAMES, shape, frames[0]),

@@ -3,8 +3,10 @@
    The flight is a film, rendered ahead of time by tools/render-flight.py: a
    real 3D map (Esri satellite imagery over Mapzen terrain) flown along
    cameraAt() one frame at a time, each frame captured only once every tile
-   had arrived. A live map drew half-loaded ground on a slow phone; the film
-   looks the same on every one, and weighs a few MB.
+   had arrived. A live map drew half-loaded ground — blurry squares and
+   missing patches — whenever the guest scrolled faster than the tiles.
+   The film looks the same on every phone, and the guest flies it by
+   scrolling.
 
    The page lays its own landmark labels over the film, in either language,
    from the per-frame positions the renderer saved in assets/flight/flight.json.
@@ -58,35 +60,41 @@ window.W = window.W || {};
     return !!(v && v.canPlayType && v.canPlayType('video/mp4; codecs="avc1.640028"'));
   }
 
-  /* opts: stage, video, pins (overlay element), landmarks, label(lm) -> text,
-     avoid() -> rect the labels must keep clear of,
-     onFrame(progress, leg), onLanded(bool), onBlocked(), onReady(), onStatic(reason) */
+  /* opts: track (tall scroll container), video, canvas, pins, landmarks,
+     label(lm) -> text, avoid() -> rect the labels must keep clear of,
+     onProgress(p, leg), onStatic(reason), onReady() */
   function mount(o) {
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const saveData = navigator.connection && navigator.connection.saveData;
     const v = o.video;
-    if (reduced || saveData || !canPlay(v) || !('IntersectionObserver' in window)) {
+    if (reduced || saveData || !canPlay(v) || !o.canvas || !('IntersectionObserver' in window)) {
       o.onStatic(reduced ? 'reduced' : 'unsupported');
-      return { relabel: function () {}, replay: function () {} };
+      return { relabel: function () {} };
     }
 
-    let shape = null, meta = null, raf = 0, landed = false, visible = false, failed = false;
+    const ctx = o.canvas.getContext('2d', { alpha: false });
+    let shape = null, meta = null, ready = false, failed = false;
+    let seeking = false, pending = null, lastP = -1, drawn = -1;
     const pins = [];
 
     function pick() {
-      const r = o.stage.getBoundingClientRect();
-      return r.width / Math.max(1, r.height) < 0.9 ? 'tall' : 'wide';
+      const stage = o.canvas.parentElement || o.track;
+      const s = stage.getBoundingClientRect();
+      return s.width / Math.max(1, s.height) < 0.9 ? 'tall' : 'wide';
     }
 
-    function source(at) {
+    function progress() {
+      const r = o.track.getBoundingClientRect();
+      const span = r.height - window.innerHeight;
+      return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+    }
+
+    function source() {
       shape = pick();
       v.poster = DIR + 'flight-' + shape + '-poster.jpg';
       v.src = DIR + 'flight-' + shape + '.mp4';
       v.preload = 'auto';
-      if (at) v.addEventListener('loadedmetadata', function once() { v.removeEventListener('loadedmetadata', once); v.currentTime = at; });
       v.load();
-      // The stage may already be in view: that observer fires only once.
-      if (visible) play();
     }
 
     function addPins() {
@@ -100,19 +108,41 @@ window.W = window.W || {};
       });
     }
 
-    function frame() {
+    function frameAt(t) {
       const n = meta ? meta[shape].pins.length : 0;
-      return n ? Math.min(n - 1, Math.max(0, Math.round(v.currentTime * meta.fps))) : 0;
+      return n ? Math.min(n - 1, Math.max(0, Math.round(t * meta.fps))) : 0;
+    }
+
+    function fitCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(o.canvas.clientWidth * dpr));
+      const h = Math.max(1, Math.round(o.canvas.clientHeight * dpr));
+      if (o.canvas.width !== w || o.canvas.height !== h) {
+        o.canvas.width = w;
+        o.canvas.height = h;
+      }
+    }
+
+    /* Paint the last complete frame. Seeking can land between pictures; the
+       canvas keeps the previous finished frame up until the next one is ready,
+       so the guest never sees a half-decoded or blank flash. */
+    function paint() {
+      if (!ctx || v.readyState < 2) return;
+      fitCanvas();
+      const cw = o.canvas.width, ch = o.canvas.height;
+      const vw = v.videoWidth || SIZE[shape][0], vh = v.videoHeight || SIZE[shape][1];
+      const k = Math.max(cw / vw, ch / vh), dw = vw * k, dh = vh * k;
+      ctx.drawImage(v, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
     }
 
     /* The film is cropped to fill the stage (object-fit: cover), so a
        landmark's spot in the frame is scaled and offset the same way. */
     function placePins(i) {
       if (!meta || !pins.length) return;
-      const S = SIZE[shape], w = o.stage.clientWidth, h = o.stage.clientHeight;
+      const S = SIZE[shape], w = o.canvas.clientWidth, h = o.canvas.clientHeight;
       const k = Math.max(w / S[0], h / S[1]), dx = (w - S[0] * k) / 2, dy = (h - S[1] * k) / 2;
       const row = meta[shape].pins[i] || [];
-      const m = o.stage.getBoundingClientRect();
+      const m = o.canvas.getBoundingClientRect();
       const cap = o.avoid ? o.avoid() : null;
       pins.forEach(function (p) {
         const pt = row[p.col];
@@ -129,41 +159,71 @@ window.W = window.W || {};
       });
     }
 
-    function setLanded(on) {
-      if (on === landed) return;
-      landed = on;
-      o.onLanded(on);
-    }
-
-    function draw() {
-      const d = v.duration || (meta && meta.seconds) || 1;
-      const i = frame();
-      o.onFrame(Math.min(1, v.currentTime / d), meta ? meta[shape].caps[i] : 0);
+    function show(i) {
+      paint();
       placePins(i);
-      if (v.currentTime >= d - 0.45) setLanded(true);
+      drawn = i;
     }
 
-    function loop() {
-      cancelAnimationFrame(raf);
-      (function tick() {
-        draw();
-        if (!v.paused && !v.ended) raf = requestAnimationFrame(tick);
-      })();
+    function seek(t) {
+      if (!ready || failed) return;
+      const d = v.duration || (meta && meta.seconds) || 1;
+      const target = Math.min(d - 0.001, Math.max(0, t));
+      if (seeking) { pending = target; return; }
+      if (Math.abs(v.currentTime - target) < 0.012) {
+        show(frameAt(v.currentTime));
+        return;
+      }
+      seeking = true;
+      try { v.currentTime = target; }
+      catch (e) { seeking = false; }
     }
 
-    function play() {
-      if (failed || landed || !v.getAttribute('src')) return;
-      const p = v.play();
-      // Low-power mode can refuse even a muted film; then the guest taps to play.
-      if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') o.onBlocked(); });
+    function update(force) {
+      const p = progress();
+      if (!force && Math.abs(p - lastP) < 0.0004) return;
+      lastP = p;
+      const d = (v.duration || (meta && meta.seconds) || 1);
+      const t = p * d;
+      const i = frameAt(t);
+      const leg = meta ? meta[shape].caps[i] : 0;
+      if (o.onProgress) o.onProgress(p, leg);
+      if (ready) seek(t);
+      else if (meta) placePins(i);
+    }
+
+    let raf = 0;
+    function onScroll() {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; update(false); });
     }
 
     v.muted = true;
     v.playsInline = true;
-    v.addEventListener('loadeddata', function () { o.onReady(); draw(); }, { once: true });
-    v.addEventListener('play', loop);
-    v.addEventListener('seeked', draw);
-    v.addEventListener('ended', function () { setLanded(true); draw(); });
+    v.setAttribute('playsinline', '');
+    v.addEventListener('loadeddata', function () {
+      // iOS will not seek a film that has never played; a muted play/pause
+      // unlocks currentTime without rolling the flight on its own.
+      const unlock = v.play();
+      const readyUp = function () {
+        try { v.pause(); } catch (e) {}
+        ready = true;
+        paint();
+        update(true);
+        if (o.onReady) o.onReady();
+      };
+      if (unlock && unlock.then) unlock.then(readyUp).catch(readyUp);
+      else readyUp();
+    });
+    v.addEventListener('seeked', function () {
+      seeking = false;
+      show(frameAt(v.currentTime));
+      if (pending != null) {
+        const t = pending;
+        pending = null;
+        seek(t);
+      }
+    });
     v.addEventListener('error', function () {
       if (!v.getAttribute('src')) return;
       failed = true;
@@ -173,44 +233,29 @@ window.W = window.W || {};
     const near = new IntersectionObserver(function (entries) {
       if (!entries.some(function (e) { return e.isIntersecting; })) return;
       near.disconnect();
-      source(0);
+      source();
       fetch(DIR + 'flight.json')
         .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
-        .then(function (m) { meta = m; addPins(); draw(); })
-        .catch(function () { /* the film still plays, without labels */ });
+        .then(function (m) { meta = m; addPins(); update(true); })
+        .catch(function () { /* the film still flies, without labels */ });
     }, { rootMargin: '150% 0px 150% 0px' });
-    near.observe(o.stage);
+    near.observe(o.track);
 
-    // Rolls when most of it is on screen, pauses when scrolled away, and
-    // carries on from there when the guest comes back.
-    // Several changes can arrive at once; only the newest is true now.
-    const seen = new IntersectionObserver(function (entries) {
-      visible = entries[entries.length - 1].intersectionRatio >= 0.55;
-      if (visible) play(); else v.pause();
-    }, { threshold: [0, 0.55, 1] });
-    seen.observe(o.stage);
-
-    let resizing = 0;
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () {
-      clearTimeout(resizing);
-      resizing = setTimeout(function () {
-        if (!shape) return;
-        if (pick() !== shape) {
-          source(v.currentTime);
-        }
-        draw();
-      }, 200);
+      if (shape && pick() !== shape) {
+        ready = false;
+        source();
+      }
+      fitCanvas();
+      if (drawn >= 0) show(drawn);
+      onScroll();
     });
+    update(true);
 
     return {
       relabel: function () {
         pins.forEach(function (p) { p.el.querySelector('span').textContent = o.label(p.lm); });
-      },
-      replay: function () {
-        setLanded(false);
-        v.currentTime = 0;
-        const p = v.play();
-        if (p && p.catch) p.catch(function () {});
       }
     };
   }

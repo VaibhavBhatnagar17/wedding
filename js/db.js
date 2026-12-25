@@ -182,14 +182,38 @@ window.W = window.W || {};
 
   function submitRsvp(r) {
     if (!ON) return Promise.reject(new Error('Supabase is not configured'));
-    return rpc('submit_rsvp', {
-      p_name: r.name, p_phone: normPhone(r.phone), p_city: r.city,
-      p_side: r.side, p_attending: r.attending,
-      p_adults: r.adults, p_kids: r.kids,
-      p_functions: r.functions || [], p_diet: r.diet,
-      p_arrival: r.arrival || null, p_mode: r.mode,
-      p_travel_detail: r.travelDetail, p_notes: r.notes
-    });
+    const send = function (payload) {
+      return rpc('submit_rsvp', {
+        p_name: payload.name, p_phone: normPhone(payload.phone), p_city: payload.city || '',
+        p_side: payload.side, p_attending: payload.attending || 'Yes, joyfully',
+        p_adults: payload.adults == null ? null : payload.adults,
+        p_kids: payload.kids == null ? null : payload.kids,
+        p_functions: payload.functions == null ? null : payload.functions,
+        p_diet: payload.diet || '',
+        p_arrival: payload.arrival || null, p_mode: payload.mode || '',
+        p_travel_detail: payload.travelDetail || '', p_notes: payload.notes || ''
+      });
+    };
+    // The short card only asks for a name and number. Until the database
+    // function treats a blank functions list as "leave invites alone",
+    // look the guest up and send back the invitations they already have.
+    if (r.functions != null) return send(r);
+    return getGuest(r.phone).then(function (g) {
+      if (!g) {
+        return send(Object.assign({}, r, {
+          adults: 1, kids: 0,
+          functions: ['haldi', 'sangeet', 'phere', 'reception']
+        }));
+      }
+      const functions = [];
+      if (g.invited.haldi) functions.push('haldi');
+      if (g.invited.sangeet) functions.push('sangeet');
+      if (g.invited.phere) functions.push('phere');
+      if (g.invited.reception) functions.push('reception');
+      return send(Object.assign({}, r, {
+        adults: g.adults, kids: g.kids, functions: functions
+      }));
+    }, function () { return send(r); });
   }
 
   W.db = {

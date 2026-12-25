@@ -10,10 +10,11 @@ window.W = window.W || {};
 
   /* The flight, from the old city to the hotel. tools/render-flight.py flies
      this path to make the film in assets/flight/, so after changing a camera
-     value, run it again. Camera values are MapLibre's: lon/lat centre, zoom,
-     pitch (tilt from straight down) and bearing (compass direction the camera
-     faces). `t` is seconds into the film. After the hotel the drone keeps
-     circling it until `orbit.t`, and the film ends. */
+     value, run it again. The guest flies that film by scrolling. Camera
+     values are MapLibre's: lon/lat centre, zoom, pitch (tilt from straight
+     down) and bearing (compass direction the camera faces). `t` is seconds
+     into the film. After the hotel the drone keeps circling it until
+     `orbit.t`, and the film ends. */
   const flight = [
     { id: 'udaipur', t: 0, center: [73.6878, 24.5718], zoom: 13.3, pitch: 42, bearing: -24,
       cap: ['Udaipur — the City of Lakes', 'उदयपुर — झीलों की नगरी'],
@@ -58,8 +59,8 @@ window.W = window.W || {};
 
   const stay = [
     { t: ['Arriving on 1 February', '1 फ़रवरी को आगमन'],
-      b: ['The hotel opens to our guests at 8 am. Come straight there, check in and have breakfast — the haldi begins at 11.',
-        'होटल सुबह 8 बजे से हमारे मेहमानों के लिए खुला रहेगा। सीधे वहीं आइए, चेक-इन कीजिए और नाश्ता कीजिए — हल्दी 11 बजे शुरू होगी।'] },
+      b: ['The hotel opens to our guests at 8 am. Come straight there, check in and have breakfast — the haldi begins at 12.',
+        'होटल सुबह 8 बजे से हमारे मेहमानों के लिए खुला रहेगा। सीधे वहीं आइए, चेक-इन कीजिए और नाश्ता कीजिए — हल्दी 12 बजे शुरू होगी।'] },
     { t: ['Arriving on 31 January?', '31 जनवरी को पहुँच रहे हैं?'],
       b: ['A few rooms are held from the night of 31 January for family arriving early. Tell us in your RSVP and we will keep one for you.',
         '31 जनवरी की रात से कुछ कमरे जल्दी पहुँचने वाले परिवारजनों के लिए रखे गए हैं। उपस्थिति फ़ॉर्म में बताइए, हम आपके लिए एक कमरा रख देंगे।'] },
@@ -102,8 +103,8 @@ window.W = window.W || {};
      box, in both scripts, so "parking" and "पार्किंग" both find the answer. */
   const faq = [
     { q: ['When should I arrive?', 'मुझे कब पहुँचना चाहिए?'],
-      a: ['Any time from 8 am on Monday 1 February — the haldi is at 11. If you are family arriving the night before, a few rooms are held from 31 January: tell us in your RSVP.',
-        'सोमवार 1 फ़रवरी को सुबह 8 बजे से कभी भी — हल्दी 11 बजे है। अगर आप परिवार से हैं और एक रात पहले पहुँच रहे हैं, तो 31 जनवरी से कुछ कमरे रखे गए हैं — उपस्थिति फ़ॉर्म में बताइए।'],
+      a: ['Any time from 8 am on Monday 1 February — the haldi is at 12. If you are family arriving the night before, a few rooms are held from 31 January: tell us in your RSVP.',
+        'सोमवार 1 फ़रवरी को सुबह 8 बजे से कभी भी — हल्दी 12 बजे है। अगर आप परिवार से हैं और एक रात पहले पहुँच रहे हैं, तो 31 जनवरी से कुछ कमरे रखे गए हैं — उपस्थिति फ़ॉर्म में बताइए।'],
       k: 'arrive arrival 31 january early पहुँचना आगमन' },
     { q: ['Do I need to book a room?', 'क्या मुझे कमरा बुक करना है?'],
       a: ['No. If you are staying with us, your room is held for you, and its details appear on your guest page in January.',
@@ -114,8 +115,8 @@ window.W = window.W || {};
         'कमरे 1 फ़रवरी को सुबह 8 बजे से तैयार रहेंगे। चेक-आउट 3 फ़रवरी को सुबह 10 बजे, नाश्ते के बाद।'],
       k: 'check-in checkin checkout check-out time चेक-इन चेक-आउट' },
     { q: ['What if I am running late?', 'अगर मुझे देर हो जाए तो?'],
-      a: ['The folk evening at 7 pm and the baraat at 9:30 am are the easy starts. The sagaai at 8 pm, the varmala at 10:30 am and the pheras at 11 begin on time — the pheras follow the muhurat. The calendar file reminds you before each one.',
-        'शाम 7 बजे की लोक संध्या और सुबह 9:30 की बारात में थोड़ी ढील है। रात 8 बजे की सगाई, सुबह 10:30 की वरमाला और 11 बजे के फेरे समय पर शुरू होंगे — फेरे मुहूर्त के अनुसार होते हैं। कैलेंडर फ़ाइल हर कार्यक्रम से पहले आपको याद दिलाएगी।'],
+      a: ['The folk evening at 7 pm and the baraat at 9:30 am are the easy starts. The sagaai at 4 pm, the varmala at 10:30 am and the pheras at 11 begin on time — the pheras follow the muhurat. The calendar file reminds you before each one.',
+        'शाम 7 बजे की लोक संध्या और सुबह 9:30 की बारात में थोड़ी ढील है। शाम 4 बजे की सगाई, सुबह 10:30 की वरमाला और 11 बजे के फेरे समय पर शुरू होंगे — फेरे मुहूर्त के अनुसार होते हैं। कैलेंडर फ़ाइल हर कार्यक्रम से पहले आपको याद दिलाएगी।'],
       k: 'late time punctual reminder देर समय याद' },
     { q: ['I am travelling with elders. What should I tell you?', 'मेरे साथ बुज़ुर्ग हैं। आपको क्या बताऊँ?'],
       a: ['Tell us about any mobility needs in your RSVP. We will give you a room close to the lift and keep seats for elders at every function.',

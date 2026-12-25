@@ -28,7 +28,6 @@
   function pubEnd(e) { return pubOpen(e) ? '' : pub(e, 'end'); }
   function pubTitle(e) { return I.pick(pub(e, 't')); }
   function pubNote(e) { const n = pub(e, 'note'); return n ? I.pick(n) : ''; }
-  const RSVP_WHATSAPP = D.sides[SIDE].rsvpWhatsapp;
 
   /* Elements drawn after boot get revealed at once — they are already on
      screen, and an observer would leave them hidden until the next scroll. */
@@ -239,7 +238,7 @@
   function renderEvent(e, flip) {
     const art = e.art ? el('figure', { class: 'ev__art' + (flip ? ' is-flip' : '') }, [
       el('div', { class: 'ev__arch' }, el('img', {
-        src: 'assets/art/art-' + e.art + '.webp', alt: pubTitle(e), width: '600', height: '800',
+        src: 'assets/art/art-' + e.art + '.webp?v=hindu', alt: pubTitle(e), width: '600', height: '800',
         loading: 'lazy', decoding: 'async'
       }))
     ]) : null;
@@ -297,7 +296,7 @@
 
   /* ---------------- the flight ---------------- */
 
-  const fly = { leg: 0, ctl: null, btn: 'again' };
+  const fly = { leg: 0, ctl: null };
 
   function paintCaps(active) {
     const host = $('#fly-caps');
@@ -309,8 +308,6 @@
         el('span', { text: I.pick(w.sub) })
       ]));
     });
-    const again = $('#fly-again');
-    if (again) again.textContent = I.t('venue.' + fly.btn);
   }
 
   function setLeg(i) {
@@ -320,18 +317,14 @@
   }
 
   function initFlight() {
-    const stage = $('#fly');
-    if (!stage || !W.flyin) return;
+    const track = $('#fly');
+    if (!track || !W.flyin) return;
     paintCaps(0);
-    const bar = $('#fly-bar'), land = $('#venue'), again = $('#fly-again');
-    function offer(kind) {
-      fly.btn = kind;
-      again.textContent = I.t('venue.' + kind);
-      again.hidden = false;
-    }
+    const bar = $('#fly-bar'), land = $('#venue');
     fly.ctl = W.flyin.mount({
-      stage: stage,
-      video: $('#fly-film'),
+      track: track,
+      video: $('#fly-src'),
+      canvas: $('#fly-film'),
       pins: $('#fly-pins'),
       landmarks: C.landmarks,
       label: function (lm) { return I.pick(lm.name); },
@@ -339,20 +332,15 @@
         const c = $('#fly-caps .fly__cap.is-on');
         return c ? c.getBoundingClientRect() : null;
       },
-      onFrame: function (p, leg) {
+      onProgress: function (p, leg) {
         if (bar) bar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
         setLeg(leg);
-        land.classList.toggle('is-flying', p > 0.02 && !land.classList.contains('is-landed'));
+        land.classList.toggle('is-landed', p > 0.965);
+        land.classList.toggle('is-flying', p > 0.02 && p < 0.965);
       },
-      onLanded: function (on) {
-        land.classList.toggle('is-landed', on);
-        if (on) { land.classList.remove('is-flying'); offer('again'); } else again.hidden = true;
-      },
-      onBlocked: function () { offer('play'); },
       onReady: function () { land.classList.add('is-live'); },
       onStatic: function () { land.classList.add('is-static'); }
     });
-    again.addEventListener('click', function () { again.hidden = true; fly.ctl.replay(); });
   }
 
   /* ---------------- venue details ---------------- */
@@ -609,110 +597,104 @@
 
   /* ---------------- RSVP ---------------- */
 
-  function fnLabel(f) { return I.pick([f.name, f.nameHi]); }
-
-  /* Sagda, parsaadi and the mehndi are Mahak's family's. The sagaai is on
-     both cards. They sit ahead of the four celebrations everyone is asked about. */
-  function rsvpFunctions() {
-    const ids = SIDE === 'bride'
-      ? ['sagda', 'parsaadi', 'mehndi', 'sagaai']
-      : ['sagaai'];
-    const extras = ids.map(function (id) {
-      const ev = D.programme.find(function (e) { return e.id === id; });
-      return { id: id, name: ev.t[0], nameHi: ev.t[1] };
-    });
-    return extras.concat(D.functions.filter(function (f) { return f.publicInvite; }));
+  function field(key, input) {
+    return el('label', { class: 'field' }, [el('span', { 'data-i18n': key, text: I.t(key) }), input]);
+  }
+  function inp(attrs, ph) {
+    const a = Object.assign({}, attrs);
+    if (ph) { a['data-i18n-attr'] = 'placeholder:' + ph; a.placeholder = I.t(ph); }
+    return el('input', a);
   }
 
   function renderRsvp() {
     const host = $('#rsvp-card');
     if (!host) return;
-    const shownFns = rsvpFunctions();
-
-    const fnBoxes = el('div', { class: 'rsvp-fns' }, shownFns.map(function (f) {
-      return el('label', { class: 'check' }, [
-        el('input', { type: 'checkbox', name: 'fn', value: f.id, checked: 'checked' }),
-        el('span', { 'data-fn': f.id, text: fnLabel(f) })
-      ]);
-    }));
-
-    function field(key, input) {
-      return el('label', { class: 'field' }, [el('span', { 'data-i18n': key, text: I.t(key) }), input]);
-    }
-    function sel(name, options) {
-      return el('select', { name: name }, options.map(function (o) {
-        return el('option', { value: o[0], 'data-i18n': o[1], text: I.t(o[1]) });
-      }));
-    }
-    function inp(attrs, ph) {
-      const a = Object.assign({}, attrs);
-      if (ph) { a['data-i18n-attr'] = 'placeholder:' + ph; a.placeholder = I.t(ph); }
-      return el('input', a);
-    }
-
-    const attending = sel('attending', [
-      ['Yes, joyfully', 'rsvp.yes'], ['Yes, but only for some functions', 'rsvp.some'], ['Sadly, cannot make it', 'rsvp.no']
-    ]);
-    const rest = el('div', { class: 'rsvp-details' }, [
-      el('div', { class: 'grid-2' }, [
-        field('rsvp.phone', inp({ type: 'tel', name: 'phone', inputmode: 'numeric' }, 'rsvp.phonePh')),
-        field('rsvp.city', inp({ type: 'text', name: 'city' }, 'rsvp.cityPh'))
-      ]),
-      field('rsvp.side', sel('side', SIDE === 'bride'
-        ? [['Bride', 'rsvp.sideBride'], ['Groom', 'rsvp.sideGroom']]
-        : [['Groom', 'rsvp.sideGroom'], ['Bride', 'rsvp.sideBride']])),
-      el('div', { class: 'grid-2' }, [
-        field('rsvp.adults', el('input', { type: 'number', name: 'adults', min: '0', value: '1' })),
-        field('rsvp.kids', el('input', { type: 'number', name: 'kids', min: '0', value: '0' }))
-      ]),
-      field('rsvp.fns', fnBoxes),
-      el('div', { class: 'grid-2' }, [
-        field('rsvp.diet', sel('diet', D.DIETS.map(function (d) { return [d, 'diet.' + d]; }))),
-        field('rsvp.arrival', el('input', { type: 'date', name: 'arrival', value: '2027-02-01', min: '2027-01-29', max: '2027-02-03' }))
-      ]),
-      el('div', { class: 'grid-2' }, [
-        field('rsvp.mode', sel('mode', [['Flight', 'rsvp.flight'], ['Train', 'rsvp.train'], ['Car', 'rsvp.car'], ['Bus', 'rsvp.bus'], ['Not decided', 'rsvp.undecided']])),
-        field('rsvp.detail', inp({ type: 'text', name: 'travelDetail' }, 'rsvp.detailPh'))
-      ]),
-      field('rsvp.notes', el('textarea', { name: 'notes', 'data-i18n-attr': 'placeholder:rsvp.notesPh', placeholder: I.t('rsvp.notesPh') }))
-    ]);
-    function lockRest(locked) {
-      rest.classList.toggle('is-locked', locked);
-      U.$$('input, select, textarea', rest).forEach(function (i) { i.disabled = locked; });
-    }
-    attending.addEventListener('change', function () { lockRest(/cannot/i.test(attending.value)); });
-
     const form = el('form', { id: 'rsvp-form', novalidate: 'novalidate' }, [
-      field('rsvp.name', inp({ type: 'text', name: 'name' }, 'rsvp.namePh')),
-      field('rsvp.attending', attending),
-      rest,
+      field('rsvp.name', inp({ type: 'text', name: 'name', autocomplete: 'name' }, 'rsvp.namePh')),
+      field('rsvp.phone', inp({ type: 'tel', name: 'phone', inputmode: 'numeric', autocomplete: 'tel' }, 'rsvp.phonePh')),
       el('div', { class: 'rsvp-actions' }, [
-        el('button', { class: 'btn', type: 'submit' }, el('span', { 'data-i18n': 'rsvp.send', text: I.t('rsvp.send') })),
-        RSVP_WHATSAPP ? el('button', { class: 'btn btn--ghost', type: 'button', id: 'rsvp-wa' }, el('span', { 'data-i18n': 'rsvp.wa', text: I.t('rsvp.wa') })) : null
+        el('button', { class: 'btn btn--gold', type: 'submit' }, el('span', { 'data-i18n': 'rsvp.send', text: I.t('rsvp.send') }))
       ]),
       el('p', { class: 'hint', 'data-i18n': 'rsvp.hint', text: I.t('rsvp.hint') })
     ]);
-
     U.clear(host).appendChild(form);
     form.addEventListener('submit', onSubmit);
-    const wa = $('#rsvp-wa');
-    if (wa) wa.addEventListener('click', function () { sendWhatsApp(collect(form)); });
   }
 
-  /* The form keeps whatever the guest has typed when the language changes:
-     only its labels move, through data-i18n, plus the function names here. */
   function relabelRsvp() {
-    const choices = rsvpFunctions();
-    $$('#rsvp-card [data-fn]').forEach(function (s) {
-      const f = choices.find(function (x) { return x.id === s.getAttribute('data-fn'); });
-      if (f) s.textContent = fnLabel(f);
+    const pop = $('#rsvp-pop');
+    if (pop) I.apply(pop);
+  }
+
+  let rsvpSeen = false;
+
+  function repliedHere() {
+    try { return !!(W.store && W.store.readRsvps && W.store.readRsvps().length); }
+    catch (e) { return false; }
+  }
+
+  function openRsvp(opts) {
+    const pop = $('#rsvp-pop');
+    if (!pop) return;
+    rsvpSeen = true;
+    renderRsvp();
+    pop.hidden = false;
+    document.documentElement.classList.add('rsvp-open');
+    if (opts && opts.focus === false) return;
+    const name = pop.querySelector('[name=name]');
+    if (name) name.focus();
+  }
+
+  function closeRsvp() {
+    const pop = $('#rsvp-pop');
+    if (!pop || pop.hidden) return;
+    pop.hidden = true;
+    document.documentElement.classList.remove('rsvp-open');
+  }
+
+  function maybeOpenRsvpAtEnd() {
+    if (rsvpSeen || repliedHere()) return;
+    if (document.body.classList.contains('is-locked')) return;
+    const pop = $('#rsvp-pop');
+    if (pop && !pop.hidden) { rsvpSeen = true; return; }
+    openRsvp({ focus: false });
+  }
+
+  function initRsvpPop() {
+    document.addEventListener('click', function (e) {
+      const open = e.target.closest && e.target.closest('[data-rsvp-open]');
+      if (open) {
+        e.preventDefault();
+        openRsvp();
+        return;
+      }
+      if (e.target.closest && e.target.closest('[data-rsvp-close]')) closeRsvp();
     });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeRsvp();
+    });
+    if (location.hash === '#rsvp') openRsvp();
+
+    const end = $('.foot') || $('#rsvp');
+    if (!end) return;
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (en) { return en.isIntersecting; })) return;
+        maybeOpenRsvpAtEnd();
+        if (rsvpSeen) io.disconnect();
+      }, { threshold: 0.2 });
+      io.observe(end);
+    } else {
+      const onScroll = function () {
+        const r = end.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) maybeOpenRsvpAtEnd();
+        if (rsvpSeen) window.removeEventListener('scroll', onScroll);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
   }
 
   function collect(form) {
-    /* Disabled fields are left out of FormData, and a "cannot make it" reply
-       greys those fields out. Read the controls themselves so the reply still
-       keeps whatever was already filled in. */
     function val(name) {
       const node = form.querySelector('[name="' + name + '"]');
       return node ? String(node.value || '').trim() : '';
@@ -720,45 +702,19 @@
     return {
       name: val('name'),
       phone: val('phone'),
-      city: val('city'),
-      side: val('side') === 'Groom' ? 'Groom' : 'Bride',
-      attending: val('attending'),
-      adults: Number(val('adults')) || 0,
-      kids: Number(val('kids')) || 0,
-      functions: $$('input[name=fn]:checked', form).map(function (i) { return i.value; }),
-      diet: val('diet'),
-      arrival: val('arrival'),
-      mode: val('mode'),
-      travelDetail: val('travelDetail'),
-      notes: val('notes'),
+      city: '',
+      side: SIDE === 'bride' ? 'Bride' : 'Groom',
+      attending: 'Yes, joyfully',
+      adults: null,
+      kids: null,
+      functions: null,
+      diet: '',
+      arrival: '',
+      mode: '',
+      travelDetail: '',
+      notes: '',
       lang: I.lang
     };
-  }
-
-  /* The message is for the two of us, so it stays in English whatever the
-     guest is reading the page in. */
-  function rsvpText(r) {
-    const names = r.functions.map(function (id) {
-      const f = D.functions.find(function (x) { return x.id === id; });
-      return f ? f.name : id;
-    });
-    return [
-      'RSVP — Vaibhav & Mahak · ' + D.sides[SIDE].family + ' card',
-      'Name: ' + r.name,
-      'Side: ' + r.side + (r.city ? ' · from ' + r.city : ''),
-      'Attending: ' + r.attending,
-      'Guests: ' + r.adults + ' adults, ' + r.kids + ' children',
-      'Functions: ' + (names.join(', ') || '—'),
-      'Food: ' + r.diet,
-      'Arriving: ' + (r.arrival || '—') + ' by ' + r.mode + (r.travelDetail ? ' (' + r.travelDetail + ')' : ''),
-      r.phone ? 'Phone: ' + r.phone : '',
-      r.notes ? 'Notes: ' + r.notes : ''
-    ].filter(Boolean).join('\n');
-  }
-
-  function sendWhatsApp(r) {
-    if (!r.name) { U.toast(I.t('toast.name'), 'warn'); return; }
-    window.open('https://wa.me/' + RSVP_WHATSAPP + '?text=' + encodeURIComponent(rsvpText(r)), '_blank');
   }
 
   function onSubmit(e) {
@@ -788,20 +744,16 @@
     host.appendChild(el('div', { class: 'done' }, [
       el('div', { class: 'done__tick', text: '✓' }),
       el('h3', { text: I.t('rsvp.thanks', { n: r.name.split(' ')[0] }) }),
-      el('p', { text: I.t(/cannot/.test(r.attending) ? 'rsvp.missYou' : 'rsvp.got') }),
+      el('p', { text: I.t('rsvp.got') }),
       el('div', { class: 'orn' }, el('i', { text: '❁' })),
       el('div', { class: 'rsvp-actions rsvp-actions--mid' }, [
         el('button', {
-          class: 'btn btn--ghost', type: 'button',
-          onclick: function () {
-            if (!navigator.clipboard) { U.toast(I.t('toast.nocopy'), 'warn'); return; }
-            navigator.clipboard.writeText(rsvpText(r)).then(function () { U.toast(I.t('toast.copiedReply')); });
-          }
-        }, el('span', { text: I.t('rsvp.copy') })),
-        el('a', { class: 'btn btn--gold', href: 'guest.html' }, el('span', { text: I.t('rsvp.mine') })),
+          class: 'btn btn--gold', type: 'button',
+          onclick: function () { closeRsvp(); }
+        }, el('span', { text: I.t('rsvp.close') })),
         el('button', {
           class: 'btn btn--ghost', type: 'button',
-          onclick: function () { renderRsvp(); host.scrollIntoView({ behavior: 'smooth' }); }
+          onclick: function () { renderRsvp(); }
         }, el('span', { text: I.t('rsvp.another') }))
       ])
     ]));
@@ -864,6 +816,7 @@
     initCountdown();
     renderAll(false);
     renderRsvp();
+    initRsvpPop();
     initActions();
     initFlight();
     fetchForecast();

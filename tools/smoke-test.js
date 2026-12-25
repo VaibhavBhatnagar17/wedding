@@ -690,18 +690,19 @@ check('the rest breaks stay off the card', function () {
   });
 });
 
-check('the hotel opens at 8 on 1 Feb, and the haldi starts at 11', function () {
+check('the hotel opens at 8 on 1 Feb, and the haldi starts at 12', function () {
   var first = P.filter(function (e) { return e.date === '2027-02-01'; })[0];
   if (first.id !== 'rooms' || first.start !== '08:00') throw new Error('first Udaipur beat is ' + first.id + ' at ' + first.start);
   if (W.data.venue.booked.opensForGuests !== '08:00') throw new Error('venue opening time disagrees');
-  if (ev('haldi').start !== '11:00') throw new Error('haldi starts at ' + ev('haldi').start);
+  if (ev('haldi').start !== '12:00' || ev('haldi').end !== '14:00') throw new Error('haldi should be 12 to 2');
+  if (ev('lunch1').start !== '14:00' || ev('lunch1').end !== '16:00') throw new Error('haldi lunch should be 2 to 4');
 });
 
 check('sagaai is on 31 January, and 1 February evening is sangeet, dinner, then the after-party', function () {
   if (P.some(function (e) { return e.id === 'folk' || /rajasthani folk/i.test(e.t[0]); })) throw new Error('the folk evening is back');
   if (P.some(function (e) { return e.date === '2027-02-01' && /ring ceremony/i.test(e.t[0]); })) throw new Error('the ring ceremony is still on 1 February');
   var s = ev('sagaai');
-  if (s.t[0] !== 'Sagaai' || s.date !== '2027-01-31' || s.start !== '18:00' || s.end) throw new Error('sagaai should be 6 pm on 31 January');
+  if (s.t[0] !== 'Sagaai' || s.date !== '2027-01-31' || s.start !== '16:00' || s.end) throw new Error('sagaai should be 4 pm on 31 January');
   if (s.side) throw new Error('sagaai should be on both cards');
   if (s.where[0] !== 'Hotel Khumani, Bhuwana') throw new Error(s.where[0]);
   if (!/grace of our elders/i.test(s.note[0])) throw new Error(s.note[0]);
@@ -739,7 +740,8 @@ check('every published breakfast closes before the next thing guests must be at'
 check('the bride has time between the tel ceremony and the varmala', function () {
   var gap = mins(ev('varmala').start) - mins(ev('tel').end);
   if (gap < 150) throw new Error('only ' + gap + ' minutes for hair wash, hair and makeup');
-  if (!(mins(ev('ganesh').start) < mins(ev('tel').start))) throw new Error('Ganesh puja comes first');
+  if (!(abs(ev('ganesh').date, ev('ganesh').start) < abs(ev('tel').date, ev('tel').start))) throw new Error('Dev Bethani comes before the tel ceremony');
+  if (ev('ganesh').date !== '2027-02-01' || ev('ganesh').start !== '08:00') throw new Error('Dev Bethani should be 8 am on 1 February');
 });
 
 check('baraat, milni, varmala and phere chain on 2 Feb', function () {
@@ -751,8 +753,9 @@ check('baraat, milni, varmala and phere chain on 2 Feb', function () {
 
 check('vidaai follows the wedding lunch and comes before the reception', function () {
   var v = ev('vidaai');
-  if (ev('lunch2').start !== '13:00' || ev('lunch2').end !== '15:00') throw new Error('lunch should be 1 to 3');
-  if (v.start !== '15:00' || v.end) throw new Error('vidaai should be at 3 pm');
+  if (ev('phere').end !== '14:00') throw new Error('phere should run until 2');
+  if (ev('lunch2').start !== '14:00' || ev('lunch2').end !== '16:00') throw new Error('wedding lunch should be 2 to 4');
+  if (v.start !== '16:00' || v.end) throw new Error('vidaai should be at 4 pm');
   if (!(mins(v.start) >= mins(ev('lunch2').end))) throw new Error('vidaai overlaps lunch');
   if (!(endAbs(v) <= abs(ev('reception').date, ev('reception').start))) throw new Error('vidaai runs into the reception');
 });
@@ -869,12 +872,14 @@ check('every question a guest will ask has an answer on the site', function () {
     ['What do I pack?', card(C.travel, /pack/i)],
     ['What about elders?', faq(/elders/i)],
     ['What if I am late?', faq(/late/i)],
-    ['When are the pheras?', /11:00 am – 1:00 pm/.test(dict['card.muhurat'])],
+    ['When are the pheras?', /11:00 am – 2:00 pm/.test(dict['card.muhurat'])],
     ['Who do I call?', C.help.some(function (h) { return h.kind === 'hotel' && h.tel; }) && faq(/call/i)],
     ['Is there a hospital nearby?', C.help.some(function (h) { return h.kind === 'hospital' && h.tel; })],
     ['Emergency number', C.help.some(function (h) { return h.tel === '112'; })],
     ['Wi-Fi and parking', faq(/wi-fi/i)],
-    ['By when do I RSVP?', /15 January 2027/.test(dict['rsvp.lead'])],
+    ['By when do I RSVP?', /name and mobile number/.test(dict['rsvp.lead'])],
+    ['Whose name is the example?', dict['rsvp.namePh'] === 'e.g. Ved Prakash Bhatnagar'
+      && W.i18n.DICT.hi['rsvp.namePh'] === 'जैसे वेद प्रकाश भटनागर'],
     ['Can I put it in my calendar?', P.filter(function (e) { return e.alarm; }).length >= 8],
     ['Things to do in Udaipur', C.whileHere.length >= 3],
     ['What does our family do?', ['groom', 'bride'].every(function (s) {
@@ -932,7 +937,9 @@ check('Mahak\'s card names her grandparents and the three days before Udaipur', 
   try {
     W.side = 'bride'; I.set('en');
     if (I.t('card.granddaughter') !== 'Grand Daughter of') throw new Error('label: ' + I.t('card.granddaughter'));
+    if (I.t('card.grandson') !== 'Grandson of') throw new Error('label: ' + I.t('card.grandson'));
     if (!/Late Shaanti Devi Kalra/.test(I.t('card.brideGrandparents')) || !/Late Gelaram ji Kalra/.test(I.t('card.brideGrandparents'))) throw new Error(I.t('card.brideGrandparents'));
+    if (!/Late Siyawar Sharan Bhatnagar/.test(I.t('card.groomGrandparents')) || !/Late Ramdevi Bhatnagar/.test(I.t('card.groomGrandparents')) || !/Late Santprakash Srivastava/.test(I.t('card.groomGrandparents')) || !/Late Daya Pyari Srivastava/.test(I.t('card.groomGrandparents'))) throw new Error(I.t('card.groomGrandparents'));
     if (/Late\./.test(I.t('card.brideGrandparents'))) throw new Error('the stop after Late is back');
     if (!/Sagda/.test(I.t('prog.lead'))) throw new Error('the bride programme lead still starts at the hotel');
     if (I.t('prog.day.2027-01-18') !== 'Day one' || I.t('prog.day.2027-01-31') !== 'Day four' || I.t('prog.day.2027-02-01') !== 'Day five') throw new Error('31 January should be day four on Mahak\'s card');
@@ -953,7 +960,8 @@ check('Mahak\'s card names her grandparents and the three days before Udaipur', 
     });
     if (ev('haldi').role.bride || (ev('sagaai').role && ev('sagaai').role.bride) || ev('vidaai').role.bride || (ev('phere').role && ev('phere').role.bride)) throw new Error('Mahak\'s card still has a family part on haldi, sagaai, phere or vidaai');
     if (!ev('tel').planner || !ev('milni').forBride.hide) throw new Error('tel and milni should be off Mahak\'s card');
-    if (ev('ganesh').end !== '09:00') throw new Error('ganesh should run until 9');
+    if (ev('ganesh').date !== '2027-02-01' || ev('ganesh').start !== '08:00' || ev('ganesh').end !== '09:00') throw new Error('Dev Bethani should be 8 to 9 on 1 February');
+    if (ev('ganesh').t[0] !== 'Dev Bethani') throw new Error(ev('ganesh').t[0]);
     if (ev('baraat').forBride.t[0] !== 'Baraat Swagat' || ev('baraat').forBride.start !== '10:00' || ev('baraat').forBride.end !== '10:30') throw new Error('baraat swagat times');
     if (ev('reception').forBride.start !== '20:00' || !ev('reception').forBride.open) throw new Error('reception should be 8 pm onwards on Mahak\'s card');
     if (ev('reception').start !== '19:00') throw new Error('Vaibhav\'s reception time moved');
@@ -962,6 +970,7 @@ check('Mahak\'s card names her grandparents and the three days before Udaipur', 
     if (/Sagda/.test(I.t('prog.lead'))) throw new Error('Vaibhav\'s card mentions the Kalra ceremonies');
     I.set('hi'); W.side = 'bride';
     if (I.t('card.granddaughter') !== 'पौत्री' || !/स्वर्गीय श्रीमती शांति देवी कालरा/.test(I.t('card.brideGrandparents')) || !/स्वर्गीय श्री गेलाराम/.test(I.t('card.brideGrandparents'))) throw new Error(I.t('card.brideGrandparents'));
+    if (I.t('card.grandson') !== 'पौत्र' || !/स्वर्गीय श्री सियावर शरण भटनागर/.test(I.t('card.groomGrandparents')) || !/स्वर्गीय श्रीमती रामदेवी भटनागर/.test(I.t('card.groomGrandparents')) || !/स्वर्गीय श्री संतप्रकाश श्रीवास्तव/.test(I.t('card.groomGrandparents')) || !/स्वर्गीय श्रीमती दया प्यारी श्रीवास्तव/.test(I.t('card.groomGrandparents'))) throw new Error(I.t('card.groomGrandparents'));
     ['sagda', 'parsaadi', 'mehndi'].forEach(function (id) {
       var e = ev(id);
       if (!e.away || !e.where[0] || !e.where[1] || !e.note[0] || !e.note[1]) throw new Error(id + ' is missing its place or its line');
@@ -1047,6 +1056,14 @@ check('Cloudflare serves these files, and Mahak\'s address opens her card', func
   if (!/run_worker_first/.test(w)) throw new Error('the front door must run worker.js, or both addresses show the same card');
   var s = readFile('worker.js');
   if (!/mahakwedsvaibhav/.test(s) || !/mahak\.html/.test(s)) throw new Error('worker.js must open mahak.html on her address');
+});
+
+check('the invitation flies the film by scroll, not a live map', function () {
+  var html = readFile('index.html');
+  if (html.indexOf('id="fly-film"') < 0 || html.indexOf('id="fly-src"') < 0) throw new Error('the venue is missing the scroll film');
+  if (html.indexOf('fly-map') >= 0) throw new Error('the venue still draws a live map');
+  if (html.indexOf('venue.scroll') < 0) throw new Error('the flight is missing its scroll cue');
+  if (typeof W.flyin.mount !== 'function' || typeof W.flyin.cameraAt !== 'function') throw new Error('flyin.js is missing its player');
 });
 
 check('the flight film matches its path, frame for frame', function () {

@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Italianno&family=Jost:wght@300;400;500&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="assets/css/tokens.css" />
 <link rel="stylesheet" href="assets/css/motion.css" />
-<link rel="stylesheet" href="assets/css/invite.css" />
+<link rel="stylesheet" href="assets/css/invite.css?v=rsvp" />
 <link rel="stylesheet" href="assets/css/royal.css" />
 <script src="js/side.js"></script>
 <script src="js/i18n.js"></script>
@@ -60,7 +60,7 @@
       <a href="#venue" data-i18n="nav.venue">Venue</a>
       <a href="#stay" data-i18n="nav.stay">Stay</a>
       <a href="#travel" data-i18n="nav.travel">Travel</a>
-      <a href="#rsvp" data-i18n="nav.rsvp">RSVP</a>
+      <a href="#rsvp" data-rsvp-open data-i18n="nav.rsvp">RSVP</a>
     </div>
     <div class="nav__tools">
       <button class="pill" type="button" data-lang-toggle data-i18n="lang.switch" lang="hi">हिन्दी</button>
@@ -83,7 +83,7 @@
     <a href="#stay" data-i18n="nav.stay">Stay</a>
     <a href="#travel" data-i18n="nav.travel">Travel</a>
     <a href="#help" data-i18n="nav.help">Help</a>
-    <a href="#rsvp" data-i18n="nav.rsvp">RSVP</a>
+    <a href="#rsvp" data-rsvp-open data-i18n="nav.rsvp">RSVP</a>
     <a href="guest.html" data-i18n="nav.me">My details</a>
     <button class="btn btn--ghost" type="button" data-lang-toggle><span data-i18n="lang.label">हिन्दी में पढ़ें</span></button>
   </div>
@@ -119,13 +119,17 @@
 
         <div class="parents">
           <div class="parents__side">
+            <div class="parents__grand">
+              <span data-i18n="card.grandson">Grandson of</span>
+              <b data-i18n-html="card.groomGrandparents"><span class="parents__pair">Late Ramdevi Bhatnagar &amp;<br>Late Siyawar Sharan Bhatnagar</span><span class="parents__pair">Late Daya Pyari Srivastava &amp;<br>Late Santprakash Srivastava</span></b>
+            </div>
             <span data-i18n="card.son">Son of</span>
             <b data-i18n-html="card.groomParents">Kamla Srivastava &amp;<br>Ved Prakash Bhatnagar</b>
           </div>
           <div class="parents__side">
             <div class="parents__grand">
               <span data-i18n="card.granddaughter">Grand Daughter of</span>
-              <b data-i18n-html="card.brideGrandparents">Late Shaanti Devi Kalra &amp;<br>Late Gelaram ji Kalra</b>
+              <b data-i18n-html="card.brideGrandparents"><span class="parents__pair">Late Shaanti Devi Kalra &amp;<br>Late Gelaram ji Kalra</span></b>
             </div>
             <span data-i18n="card.daughter">Daughter of</span>
             <b data-i18n-html="card.brideParents">Riya Kalra &amp;<br>Kishore Kalra</b>
@@ -136,7 +140,7 @@
 
         <div class="card-invite__meta">
           <div class="card-invite__date" data-i18n="card.date">Monday 1 &amp; Tuesday 2 February 2027</div>
-          <div class="card-invite__muhurat" data-i18n="card.muhurat">Phere · 2 February · 11:00 am – 1:00 pm</div>
+          <div class="card-invite__muhurat" data-i18n="card.muhurat">Phere · 2 February · 11:00 am – 2:00 pm</div>
           <div class="card-invite__place" data-i18n="card.place">Hotel Khumani · Bhuwana, Udaipur</div>
         </div>
 
@@ -180,8 +184,9 @@
   <section class="fly" id="venue" aria-labelledby="venue-title">
     <div class="fly__track" id="fly">
       <div class="fly__stage">
+        <video class="fly__src" id="fly-src" muted playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"></video>
+        <canvas class="fly__film" id="fly-film" aria-hidden="true"></canvas>
         <img class="fly__poster" src="assets/art/venue-khumani-640.webp" alt="" aria-hidden="true" width="640" height="480" />
-        <video class="fly__film" id="fly-film" muted playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"></video>
         <div class="fly__pins" id="fly-pins" aria-hidden="true"></div>
         <div class="fly__veil" aria-hidden="true"></div>
         <div class="fly__head">
@@ -191,7 +196,7 @@
         </div>
         <ol class="fly__caps" id="fly-caps"></ol>
         <div class="fly__hud">
-          <button class="fly__again" type="button" id="fly-again" hidden>Fly again</button>
+          <span class="fly__cue" data-i18n="venue.scroll">Scroll to fly</span>
           <span class="fly__bar"><i id="fly-bar"></i></span>
           <a class="fly__skip" href="#venue-info" data-i18n="venue.skip">Skip the flight</a>
         </div>
@@ -251,7 +256,7 @@
       <div class="portal-cta" data-reveal="scale">
         <span class="eyebrow" data-i18n="portal.eyebrow">Just for you</span>
         <h2 data-i18n="portal.title">Your own invitation</h2>
-        <p data-i18n="portal.body">Enter your mobile number to see your room and pickup.</p>
+        <p data-i18n="portal.body">Later, enter the family mobile number to see which hotel you are staying in.</p>
         <a class="btn btn--gold" href="guest.html"><span data-i18n="portal.btn">Open my details</span></a>
       </div>
     </div>
@@ -263,13 +268,26 @@
       <div class="sec__head sec__head--mid" data-reveal="up">
         <span class="eyebrow" data-i18n="rsvp.eyebrow">Please reply</span>
         <h2 data-split="chars" data-reveal="up" data-i18n="rsvp.title">RSVP</h2>
-        <p data-i18n="rsvp.lead">Kindly respond by 15 January 2027.</p>
+        <p data-i18n="rsvp.lead">One person from the family is enough. Leave a name and mobile number, and we will call.</p>
       </div>
-      <div class="rsvp-card" id="rsvp-card" data-reveal="up"></div>
+      <div class="rsvp-cta" data-reveal="up">
+        <button class="btn btn--gold" type="button" data-rsvp-open><span data-i18n="rsvp.open">Leave your name and number</span></button>
+      </div>
     </div>
   </section>
 
 </main>
+
+<div class="rsvp-pop" id="rsvp-pop" hidden>
+  <div class="rsvp-pop__back" data-rsvp-close></div>
+  <div class="rsvp-pop__card" role="dialog" aria-modal="true" aria-labelledby="rsvp-pop-title">
+    <button class="rsvp-pop__x" type="button" data-rsvp-close data-i18n-attr="aria-label:nav.close" aria-label="Close">×</button>
+    <p class="eyebrow" data-i18n="rsvp.eyebrow">Please reply</p>
+    <h2 id="rsvp-pop-title" data-i18n="rsvp.title">RSVP</h2>
+    <p class="rsvp-pop__lead" data-i18n="rsvp.popLead">One person from the family is enough. We will call this number.</p>
+    <div class="rsvp-card" id="rsvp-card"></div>
+  </div>
+</div>
 
 <footer class="foot">
   <div class="foot__mandala spin-slow-rev" id="foot-mandala" aria-hidden="true"></div>

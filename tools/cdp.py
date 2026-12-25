@@ -254,6 +254,13 @@ def task_shots(tab):
                 if(y>h){clearInterval(id); window.scrollTo(0,0);} }, 30);
             })()""")
             time.sleep(2.4)
+            tab.eval("""(function(){
+              var p=document.getElementById('rsvp-pop');
+              if (p && !p.hidden) {
+                var x=p.querySelector('[data-rsvp-close]');
+                if (x) x.click();
+              }
+            })()""")
         tab.screenshot(f"{OUT}/{name}.png", width=w, height=h, full=full)
         print("  " + name)
 
@@ -282,14 +289,13 @@ def task_shots(tab):
     tab.eval("W.i18n.set('en')")
 
     print("flight")
-    for name, t in (("15-fly-palace", 4.4), ("16-fly-hills", 12.6), ("17-fly-khumani", 18.5), ("18-fly-landed", 99)):
+    for name, p in (("15-fly-palace", 0.24), ("16-fly-hills", 0.58), ("17-fly-khumani", 0.86), ("18-fly-landed", 0.995)):
         tab.call("Emulation.setDeviceMetricsOverride", width=1440, height=900, deviceScaleFactor=1, mobile=False)
         tab.goto(base() + "/index.html?open=1", settle=1.6)
-        tab.eval("document.getElementById('venue').scrollIntoView()")
+        tab.eval("""(function(p){var t=document.getElementById('fly');var top=t.getBoundingClientRect().top+window.scrollY;
+          window.scrollTo(0, top + (t.offsetHeight-window.innerHeight)*p);})(%s)""" % p)
         tab.wait_for("/is-live|is-static/.test(document.getElementById('venue').className)", timeout=20)
-        tab.eval("""(function(t){var v=document.getElementById('fly-film');v.pause();
-          v.currentTime=Math.min(t, (v.duration||22)-0.05);})(%s)""" % t)
-        time.sleep(2.0)
+        time.sleep(2.4)
         tab.screenshot(f"{OUT}/{name}.png", width=1440, height=900, full=False)
         print("  " + name)
 
@@ -374,6 +380,18 @@ def task_check(tab):
       var id=setInterval(function(){y+=700;window.scrollTo(0,y);
         if(y>h){clearInterval(id);window.scrollTo(0,0);}},20);})()""")
     time.sleep(2.6)
+    check("reaching the end opens the reply popup",
+          tab.eval("!!document.getElementById('rsvp-pop') && !document.getElementById('rsvp-pop').hidden"))
+    check("the name example is Ved Prakash Bhatnagar",
+          tab.eval("(document.querySelector('#rsvp-form [name=name]')||{}).placeholder") == "e.g. Ved Prakash Bhatnagar")
+    tab.eval("""(function(){
+      var p=document.getElementById('rsvp-pop');
+      if (p && !p.hidden) {
+        var x=p.querySelector('[data-rsvp-close]');
+        if (x) x.click();
+      }
+    })()""")
+    time.sleep(0.2)
 
     n_prog = tab.eval("W.invite.programme.length")
     check("four days render (31 Jan, 1 Feb, 2 Feb and the checkout)", tab.eval("document.querySelectorAll('.pday').length") == 4)
@@ -451,7 +469,16 @@ def task_check(tab):
     check("grain overlay does not swallow clicks",
           tab.eval("getComputedStyle(document.body,'::after').pointerEvents") == "none")
     check("countdown ticking", tab.eval("Number(document.querySelector('.cd b').textContent) > 0"))
-    check("rsvp form present", tab.eval("!!document.getElementById('rsvp-form')"))
+    tab.eval("document.querySelector('[data-rsvp-open]').click()")
+    time.sleep(0.4)
+    check("rsvp form present", tab.eval("!!document.getElementById('rsvp-form') && !document.getElementById('rsvp-pop').hidden"))
+    check("the reply asks only for a name and a number",
+          tab.eval("document.querySelectorAll('#rsvp-form input').length") == 2
+          and tab.eval("!!document.querySelector('#rsvp-form [name=name]')")
+          and tab.eval("!!document.querySelector('#rsvp-form [name=phone]')")
+          and not tab.eval("!!document.querySelector('#rsvp-form select')"))
+    tab.eval("document.querySelector('[data-rsvp-close]').click()")
+    time.sleep(0.2)
     check("garland strands", tab.eval("document.querySelectorAll('#hero-garland .strand').length") >= 9)
     check("door carving drawn", tab.eval("document.querySelectorAll('#door-l svg').length") == 2)
     check("the wax seal is drawn in two halves", tab.eval("document.querySelectorAll('.seal__half svg').length") == 2)
@@ -486,6 +513,8 @@ def task_check(tab):
     # ── Hindi ──
     tab.eval("W.i18n.set('hi')")
     time.sleep(0.8)
+    tab.eval("document.querySelector('[data-rsvp-open]').click()")
+    time.sleep(0.3)
     hi = tab.eval("""(function(){
       var h=document.querySelector('#programme h2');
       var eb=getComputedStyle(document.querySelector('.eyebrow')).letterSpacing;
@@ -495,6 +524,7 @@ def task_check(tab):
               rsvp: document.querySelector('#rsvp-form .field span').textContent,
               names: document.querySelector('.names__n').textContent};
     })()""")
+    tab.eval("document.querySelector('[data-rsvp-close]').click()")
     check("Hindi switches the page language", hi["lang"] == "hi", hi)
     check("Hindi headings are whole, never split into letters", hi["split"] == 0 and "क्रम" in hi["title"], hi)
     check("Devanagari is never letter-spaced", hi["eyebrow"] in ("normal", "0px"), hi["eyebrow"])
@@ -535,7 +565,7 @@ def task_check(tab):
               ganesh: !!q('#ev-ganesh'), tel: !!q('#ev-tel'), sehra: !!q('#ev-sehra'),
               duties: !!q('#duties, .duties'),
               roles: document.querySelectorAll('#prog .ev__role').length,
-              rsvp: q('#rsvp-form select[name=side]').value, title: document.title,
+              rsvp: !!q('#rsvp-pop') && !!q('[data-rsvp-open]'), title: document.title,
               og: (q('meta[property="og:image"]')||{}).content || '',
               ogt: (q('meta[property="og:title"]')||{}).content || ''};
     })()"""
@@ -544,16 +574,16 @@ def task_check(tab):
     check("Vaibhav's family's card names him first and shows the sehra",
           g["side"] == "groom" and g["first"] == "Vaibhav" and g["parent"] == "Son of" and g["mono"] == "V & M"
           and g["sehra"] and not g["ganesh"] and not g["tel"] and g["grand"] == "" and g["early"] == "false,false,false", g)
-    check("our family's part is off the card, and replies default to the groom's side",
-          not g["duties"] and g["roles"] == 0 and g["rsvp"] == "Groom" and g["og"].endswith("/og.jpg"), g)
+    check("our family's part is off the card, and the reply popup is ready",
+          not g["duties"] and g["roles"] == 0 and g["rsvp"] and g["og"].endswith("/og.jpg"), g)
     tab.goto(base() + "/mahak.html?open=1", settle=2.6)
     b = tab.eval(card_js)
     check("Mahak's family's card names her first, everywhere",
           b["side"] == "bride" and b["first"] == "Mahak" and b["gate"] == "Mahak & Vaibhav" and b["parent"] == "Daughter of"
           and b["mono"] == "M & V" and b["title"].startswith("Mahak & Vaibhav") and b["ogt"].startswith("Mahak & Vaibhav")
           and "Shaanti Devi Kalra" in b["grand"] and "Gelaram ji Kalra" in b["grand"], b)
-    check("it shows sagda, parsaadi and the mehndi, then the Ganesh puja, not the tel or the sehra",
-          b["early"] == "true,true,true" and b["ganesh"] and not b["tel"] and not b["sehra"] and not b["duties"] and b["rsvp"] == "Bride"
+    check("it shows sagda, parsaadi and the mehndi, then Dev Bethani, not the tel or the sehra",
+          b["early"] == "true,true,true" and b["ganesh"] and not b["tel"] and not b["sehra"] and not b["duties"] and b["rsvp"]
           and b["og"].endswith("/og-mahak.jpg"), b)
     tab.eval("W.i18n.set('hi')")
     time.sleep(0.8)
@@ -578,25 +608,25 @@ def task_check(tab):
 
     print("flight")
     tab.goto(base() + "/index.html?open=1", settle=2.4)
-    tab.eval("document.getElementById('venue').scrollIntoView()")
+    tab.eval("var t=document.getElementById('fly');window.scrollTo(0,t.getBoundingClientRect().top+window.scrollY+5)")
     state = tab.wait_for("(function(){var c=document.getElementById('venue').className;"
                          "return /is-live|is-static/.test(c)?c:null})()", timeout=20)
     check("the flight starts, or falls back to the painting", bool(state), state)
     if state and "is-live" in state:
-        film = tab.eval("(function(){var v=document.getElementById('fly-film');return {src:v.currentSrc,poster:v.poster}})()")
-        check("a wide screen gets the wide film, with its first frame as the poster",
-              film["src"].endswith("/assets/flight/flight-wide.mp4") and film["poster"].endswith("flight-wide-poster.jpg"), film)
-        rolled = tab.wait_for("document.getElementById('fly-film').currentTime > 1", timeout=15)
-        check("the film rolls by itself when it comes into view", bool(rolled))
+        check("the venue flies a finished film, not a live map",
+              tab.eval("!!document.getElementById('fly-film') && !!document.getElementById('fly-src') && !document.getElementById('fly-map')"))
+        film = tab.eval("(function(){var v=document.getElementById('fly-src');return {src:v.currentSrc,paused:v.paused}})()")
+        check("a wide screen gets the wide film, and it stays paused for scrolling",
+              film["src"].endswith("/assets/flight/flight-wide.mp4") and film["paused"], film)
         tab.wait_for("document.querySelectorAll('.fly__pin').length === 4", timeout=8)
         check("landmark pins are placed", tab.eval("document.querySelectorAll('.fly__pin').length") == 4)
-        seek = """(function(t){var v=document.getElementById('fly-film');v.pause();
-          return new Promise(function(r){v.addEventListener('seeked',function(){setTimeout(function(){r(true)},900)},{once:true});v.currentTime=t;});})(%s)"""
-        # At the palace Lake Pichola's label used to sit in the caption, and
+        # At the palace stop Lake Pichola's label used to sit in the caption, and
         # Fateh Sagar's hung half off the left edge.
         clash, cut, caps = [], [], []
-        for t in (4.4, 8.6, 12.6, 18.5):
-            tab.eval(seek % t, await_promise=True)
+        for p in (0.24, 0.48, 0.72, 0.90):
+            tab.eval("""(function(p){var t=document.getElementById('fly');var top=t.getBoundingClientRect().top+window.scrollY;
+              window.scrollTo(0, top + (t.offsetHeight-window.innerHeight)*p);})(%s)""" % p)
+            time.sleep(3.0)
             r = tab.eval("""(function(){
               var c=document.querySelector('#fly-caps .fly__cap.is-on'), r=c?c.getBoundingClientRect():null;
               var nav=document.getElementById('nav').getBoundingClientRect().bottom, out={clash:[],cut:[],cap:c?c.getAttribute('data-leg'):null};
@@ -606,43 +636,26 @@ def task_check(tab):
                 if(b.left<0 || b.right>innerWidth || b.top<nav) out.cut.push(s.textContent);
               });
               return out;})()""")
-            clash += [f"{l} at {t}s" for l in r["clash"]]
-            cut += [f"{l} at {t}s" for l in r["cut"]]
+            clash += [f"{l} at {p}" for l in r["clash"]]
+            cut += [f"{l} at {p}" for l in r["cut"]]
             caps.append(r["cap"])
-        check("each landmark's caption comes up with it", caps == ["1", "2", "3", "4"], caps)
+        check("each landmark's caption comes up as the guest scrolls", caps == ["1", "2", "3", "4"], caps)
         check("no landmark label sits on the caption", not clash, clash)
         check("no landmark label is cut off by an edge or the nav", not cut, cut)
-        home = tab.eval("""(function(){var p=document.querySelector('.fly__pin--home');var b=p.getBoundingClientRect(),s=document.getElementById('fly').getBoundingClientRect();
-          return {on:!p.classList.contains('is-off'), x:(b.left-s.left)/s.width, y:(b.top-s.top)/s.height}})()""")
-        check("over the hotel, its pin is lit near the middle of the frame",
-              home["on"] and abs(home["x"] - 0.5) < 0.12 and abs(home["y"] - 0.5) < 0.15, home)
-        tab.eval("(function(){var v=document.getElementById('fly-film');v.currentTime=v.duration-0.3;v.play();})()")
-        landed = tab.wait_for("/is-landed/.test(document.getElementById('venue').className)", timeout=6)
-        again = tab.eval("(function(){var b=document.getElementById('fly-again');return b.hidden?null:b.textContent})()")
-        check("the flight lands on the painted hotel and offers to fly again", bool(landed) and again == "Fly again", again)
-        tab.eval("document.getElementById('fly-again').click()")
-        time.sleep(1.2)
-        re = tab.eval("(function(){var v=document.getElementById('fly-film');return {t:v.currentTime,landed:/is-landed/.test(document.getElementById('venue').className),paused:v.paused}})()")
-        check("flying again starts from the old city", re["t"] < 3 and not re["landed"] and not re["paused"], re)
-        tab.eval("window.scrollTo(0, 0)")
-        time.sleep(0.8)
-        check("the film pauses when scrolled away", tab.eval("document.getElementById('fly-film').paused"))
+        tab.eval("""(function(){var t=document.getElementById('fly');var top=t.getBoundingClientRect().top+window.scrollY;
+          window.scrollTo(0, top + (t.offsetHeight-window.innerHeight)*0.995);})()""")
+        time.sleep(1.4)
+        check("the flight lands on the painted hotel",
+              "is-landed" in tab.eval("document.getElementById('venue').className"))
         tab.eval("W.i18n.set('hi')")
         time.sleep(0.5)
-        hi = tab.eval("[document.querySelector('.fly__pin--home span').textContent, document.getElementById('fly-again').textContent]")
-        check("the labels and button switch to Hindi", hi == ["होटल खुमानी", "फिर से उड़ान"], hi)
+        hi = tab.eval("[document.querySelector('.fly__pin--home span').textContent, document.querySelector('.fly__cue').textContent]")
+        check("the labels and cue switch to Hindi", hi == ["होटल खुमानी", "उड़ने के लिए स्क्रॉल करें"], hi)
         tab.eval("W.i18n.set('en')")
-        tab.call("Emulation.setDeviceMetricsOverride", width=414, height=896, deviceScaleFactor=1, mobile=False)
-        tab.goto(base() + "/index.html?open=1", settle=2.0)
-        tab.eval("document.getElementById('venue').scrollIntoView()")
-        tall = tab.wait_for("(function(){var s=document.getElementById('fly-film').currentSrc;return s||null})()", timeout=10)
-        check("a phone gets the tall film", bool(tall) and tall.endswith("/assets/flight/flight-tall.mp4"), tall)
-        tab.call("Emulation.setDeviceMetricsOverride", width=1440, height=900, deviceScaleFactor=1, mobile=False)
-        # A jump straight to the venue used to leave the film loaded but paused.
         tab.goto(base() + "/mahak.html?open=1", settle=2.4)
-        tab.eval("document.getElementById('venue').scrollIntoView()")
-        check("on Mahak's card too, a jump straight to the venue rolls the film",
-              bool(tab.wait_for("document.getElementById('fly-film').currentTime > 1", timeout=15)))
+        tab.eval("var t=document.getElementById('fly');window.scrollTo(0,t.getBoundingClientRect().top+window.scrollY+5)")
+        check("on Mahak's card too, the venue opens the scroll film",
+              bool(tab.wait_for("/is-live|is-static/.test(document.getElementById('venue').className)", timeout=20)))
     errs = tab.console_errors()
     check("the flight has no console errors", len(errs) == 0, errs[:3])
 
@@ -776,6 +789,13 @@ def task_check(tab):
           var id=setInterval(function(){y+=500;window.scrollTo(0,y);
             if(y>h){clearInterval(id);window.scrollTo(0,0);}},25);})()""")
         time.sleep(2.0)
+        tab.eval("""(function(){
+          var p=document.getElementById('rsvp-pop');
+          if (p && !p.hidden) {
+            var x=p.querySelector('[data-rsvp-close]');
+            if (x) x.click();
+          }
+        })()""")
         res = tab.eval("""(function(){
           var vw = window.innerWidth, over = [];
           var skip = /mandala|feather|petals|garland|strand|hero__|foot__|gate|jaali|door/;

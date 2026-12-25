@@ -51,7 +51,7 @@ window.W = window.W || {}; W.views = W.views || {};
       el('div', { class: 'callout', html:
         '<b>The muhurat, checked:</b> published panchangs (Drik Panchang, Purohit, Swarnsiddhi, VedicMatch — all computed for Delhi) ' +
         'list the 2 February 2027 vivah muhurat as <strong>17:47 on 2 Feb to 07:08 on 3 Feb</strong> (Mula nakshatra, Krishna Dwadashi). ' +
-        'The 11:00–13:00 phere sits outside it. The daytime option is Abhijit muhurat, about <strong>12:26–13:10 in Udaipur</strong>; ' +
+        'The 11:00–14:00 phere sits outside it. The daytime option is Abhijit muhurat, about <strong>12:26–13:10 in Udaipur</strong>; ' +
         'the next listed daytime window is 3 Feb, 07:08–12:26. Ask the pandit for the exact window in writing and time the pheras inside it.' })
     ]));
 
@@ -188,7 +188,11 @@ window.W = window.W || {}; W.views = W.views || {};
 
     function toGuest(r) {
       const inv = { haldi: false, sangeet: false, phere: false, reception: false };
-      (r.functions || []).forEach(function (id) { if (id in inv) inv[id] = true; });
+      if (r.functions == null) {
+        inv.haldi = inv.sangeet = inv.phere = inv.reception = true;
+      } else {
+        (r.functions || []).forEach(function (id) { if (id in inv) inv[id] = true; });
+      }
       return {
         name: r.name, side: r.side || 'Bride', city: r.city || '',
         adults: Math.max(1, Number(r.adults) || 1), kids: Number(r.kids) || 0,

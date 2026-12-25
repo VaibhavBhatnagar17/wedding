@@ -35,11 +35,11 @@ parents in gold. Below that, everything a guest needs, in this order:
   family's private ceremonies, so Vaibhav's shows 21, from 1 February, and
   Mahak's shows 25, beginning with sagda, parsaadi and the mehndi in January. The eleven moments people
   travel for each carry a Mewar-style miniature painting in a cusped Rajput arch.
-- **The venue** — a 21-second drone film that rolls when it comes into view:
-  from Lake Pichola past the City Palace and Fateh Sagar, east over the
-  Aravallis, down to a slow circle over Hotel Khumani's rooftop, where the
-  painted hotel rises over the real one. Then the address, directions, a call
-  button, what happens where, and distances.
+- **The venue** — a drone flight the guest flies by scrolling: from Lake
+  Pichola past the City Palace and Fateh Sagar, east over the Aravallis, down
+  onto Hotel Khumani's rooftop, where the painted hotel rises over the real
+  one. Then the address, directions, a call button, what happens where, and
+  distances.
 - **Stay, travel and weather** — arrival and early-arrival rooms, checkout,
   meals, pickups, routes by road, packing, and a live forecast that switches on
   in the last two weeks (Open-Meteo, no key).
@@ -60,13 +60,16 @@ with a reminder 10–30 minutes before each key one — the main defence against
 people arriving late, along with published times that never overlap.
 
 The flight is real satellite imagery over elevation data, rendered ahead of time
-rather than drawn live. A live 3D map showed half-loaded ground on slow phones;
+rather than drawn live. A live 3D map showed half-loaded ground — blurry
+squares and missing patches — whenever a guest scrolled faster than the tiles.
 `tools/render-flight.py` instead flies the camera path in `js/content.js` one
 frame at a time in Chrome, captures each frame only once every tile has
-arrived, grades the colour warm and encodes a wide film for screens (6–7 MB)
-and a tall one for phones (about 5 MB). It also saves where each landmark sits
-in every frame, so the page lays its own labels over the film in either
-language. After changing the path, run it again (about ten minutes):
+arrived, grades the colour warm and encodes a wide film for screens and a tall
+one for phones. The page holds each finished frame on a canvas and moves
+through the film as the guest scrolls, so the ground never fills in late. It
+also saves where each landmark sits in every frame, so the page lays its own
+labels over the film in either language. After changing the path, run it again
+(about ten minutes):
 
 ```sh
 python3.11 -m pip install imageio-ffmpeg   # once, for ffmpeg
@@ -121,7 +124,7 @@ There is one invitation, which speaks for whichever family sent it. On
 Mahak's card her name comes first, the line above the names says the Kalra
 family invites you, the seal reads M·V, and the parents swap sides. Each card
 shows its own family's part in each function, its own RSVP number, and only
-the ceremonies its guests attend: Ganesh puja and the tel ceremony are Mahak's
+the ceremonies its guests attend: Dev Bethani and the tel ceremony are Mahak's
 side's, the sehra bandi is Vaibhav's. The hashtag is #VaibhavWedsMahak on both.
 
 The family is picked by `js/side.js`, in this order: `data-side="bride"` on the
@@ -288,8 +291,8 @@ seal and open the doors, render every event on the card and load its paintings,
 open Mahak's card and check her name leads, her family's ceremonies appear and
 the RSVP defaults to her side, check `mahak.html` is up to date with `index.html`,
 switch the page to Hindi and back, fake the clock to the evening of 1 February to
-check the live ribbon, play the drone film (the right one for a screen or a
-phone) through each landmark to the landing and back, read the calendar file for its
+check the live ribbon, fly the drone film by scrolling through each landmark to
+the landing, read the calendar file for its
 reminders and the after-party's 1 am finish, type a number into the portal, check
 an unknown number is refused and a real one loads the right guest, save an RSVP,
 and assert that no element is ever left invisible by a failed animation. They

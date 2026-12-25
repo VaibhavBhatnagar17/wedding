@@ -354,11 +354,12 @@ begin
 
   -- A 10-digit number already on the guest list updates that row when the
   -- name matches too. A different name only refreshes the reply status.
+  -- A short reply (name and number only) leaves headcount and invites alone.
   if v_phone ~ '^[0-9]{10}$' then
     update public.guests g
        set rsvp = v_rsvp,
-           adults = greatest(0, least(30, coalesce(p_adults, g.adults))),
-           kids = greatest(0, least(30, coalesce(p_kids, g.kids))),
+           adults = case when p_adults is null then g.adults else greatest(0, least(30, p_adults)) end,
+           kids = case when p_kids is null then g.kids else greatest(0, least(30, p_kids)) end,
            diet = coalesce(nullif(left(trim(coalesce(p_diet, '')), 40), ''), g.diet),
            city = coalesce(nullif(left(trim(coalesce(p_city, '')), 80), ''), g.city),
            side = v_side,
@@ -366,10 +367,10 @@ begin
            mode = coalesce(nullif(left(trim(coalesce(p_mode, '')), 30), ''), g.mode),
            travel_detail = coalesce(nullif(left(trim(coalesce(p_travel_detail, '')), 120), ''), g.travel_detail),
            notes = coalesce(nullif(left(trim(coalesce(p_notes, '')), 1000), ''), g.notes),
-           inv_haldi = v_coming and 'haldi' = any(v_fns),
-           inv_sangeet = v_coming and 'sangeet' = any(v_fns),
-           inv_phere = v_coming and 'phere' = any(v_fns),
-           inv_reception = v_coming and 'reception' = any(v_fns)
+           inv_haldi = case when p_functions is null then g.inv_haldi else v_coming and 'haldi' = any(v_fns) end,
+           inv_sangeet = case when p_functions is null then g.inv_sangeet else v_coming and 'sangeet' = any(v_fns) end,
+           inv_phere = case when p_functions is null then g.inv_phere else v_coming and 'phere' = any(v_fns) end,
+           inv_reception = case when p_functions is null then g.inv_reception else v_coming and 'reception' = any(v_fns) end
      where g.phone = v_phone
        and lower(regexp_replace(trim(g.name), '\s+', ' ', 'g')) = lower(v_name);
 
@@ -394,10 +395,10 @@ begin
           greatest(0, least(30, coalesce(p_kids, 0))),
           coalesce(nullif(left(trim(coalesce(p_diet, '')), 40), ''), 'Veg'),
           v_rsvp,
-          v_coming and 'haldi' = any(v_fns),
-          v_coming and 'sangeet' = any(v_fns),
-          v_coming and 'phere' = any(v_fns),
-          v_coming and 'reception' = any(v_fns),
+          case when p_functions is null then true else v_coming and 'haldi' = any(v_fns) end,
+          case when p_functions is null then true else v_coming and 'sangeet' = any(v_fns) end,
+          case when p_functions is null then true else v_coming and 'phere' = any(v_fns) end,
+          case when p_functions is null then true else v_coming and 'reception' = any(v_fns) end,
           p_arrival,
           nullif(left(trim(coalesce(p_mode, '')), 30), ''),
           nullif(left(trim(coalesce(p_travel_detail, '')), 120), ''),

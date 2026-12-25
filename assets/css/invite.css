@@ -279,22 +279,30 @@ body::after {
 /* Both sets of parents, side by side under the names — the traditional
    "son of / daughter of" line off a printed card. */
 .parents {
-  display: flex; justify-content: center; gap: 12px 34px; flex-wrap: wrap;
-  margin-top: 22px;
+  display: flex; justify-content: center; align-items: stretch; gap: 18px 40px; flex-wrap: wrap;
+  margin-top: 26px;
 }
-.parents__side { flex: 0 1 250px; }
-/* On Mahak's card, her grandparents sit in her column, directly above
-   "Daughter of". Son of stays level with Daughter of, not in the middle. */
-.parents__grand { display: none; margin-bottom: 16px; }
-html[data-side="bride"] .parents__grand { display: block; }
-html[data-side="bride"] .parents { align-items: flex-end; }
-.parents__side span, .parents__grand span {
+.parents__side {
+  flex: 0 1 268px; display: flex; flex-direction: column; align-items: center;
+}
+/* Grandparents sit above the parents. The shorter column grows so both
+   "Son of" and "Daughter of" stay on one line, and the two grandparent
+   labels stay on one line above them. */
+.parents__grand { display: block; flex: 1 1 auto; margin-bottom: 18px; }
+.parents__side > span, .parents__grand > span {
   display: block; font-size: 9.5px; letter-spacing: .3em;
-  text-transform: uppercase; color: var(--muted); margin-bottom: 5px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 7px;
 }
 .parents__side b, .parents__grand b {
   display: block; font-family: var(--serif); font-weight: 500;
   font-size: 15px; line-height: 1.45; color: var(--brand);
+}
+.parents__grand b {
+  font-size: 13.5px; line-height: 1.5; color: var(--brand-soft, var(--brand));
+}
+.parents__pair { display: block; }
+.parents__pair + .parents__pair { margin-top: 9px; }
+.parents__side b {
   /* Each line is one name, with the & staying beside the woman's name. */
   white-space: nowrap;
 }
@@ -423,10 +431,29 @@ html[data-side="bride"] .parents { align-items: flex-end; }
 
 /* ---------- RSVP ---------- */
 
-.rsvp-card {
-  position: relative; max-width: 700px; margin: 0 auto; padding: 38px;
+.rsvp-cta { text-align: center; }
+html.rsvp-open, html.rsvp-open body { overflow: hidden; }
+.rsvp-pop {
+  position: fixed; inset: 0; z-index: 90;
+  display: grid; place-items: center; padding: 24px 16px;
+}
+.rsvp-pop[hidden] { display: none; }
+.rsvp-pop__back { position: absolute; inset: 0; background: rgba(30, 6, 12, .62); }
+.rsvp-pop__card {
+  position: relative; z-index: 1; width: min(440px, 100%);
   background: var(--ivory); border-radius: var(--radius);
-  border: 1px solid rgba(201, 162, 39, .4); box-shadow: var(--shadow);
+  border: 1px solid rgba(201, 162, 39, .45); box-shadow: var(--shadow);
+  padding: 32px 28px 26px;
+}
+.rsvp-pop__card h2 { margin: 4px 0 8px; }
+.rsvp-pop__lead { color: var(--muted); margin: 0 0 18px; }
+.rsvp-pop__x {
+  position: absolute; top: 10px; right: 12px; width: 36px; height: 36px;
+  border: 0; background: transparent; color: var(--brand); font-size: 28px; line-height: 1; cursor: pointer;
+}
+.rsvp-card {
+  position: relative; max-width: none; margin: 0; padding: 0;
+  background: transparent; border: 0; box-shadow: none;
 }
 .field { display: block; margin-bottom: 16px; }
 .field > span {
@@ -540,7 +567,7 @@ textarea { min-height: 88px; resize: vertical; }
   .cd { min-width: 0; flex: 1 1 calc(50% - 5px); padding: 16px 8px 12px; }
   .cd b { font-size: 32px; }
 
-  .rsvp-card { padding: 24px 18px; }
+  .rsvp-pop__card { padding: 28px 18px 22px; }
   .foot .foot__together { font-size: 30px; }
   .foot__names { font-size: 40px; }
 }

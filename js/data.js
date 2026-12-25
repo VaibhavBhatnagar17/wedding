@@ -20,7 +20,7 @@ window.W = window.W || {};
     city: 'Udaipur, Rajasthan',
     weddingDate: '2027-02-02',
     pheraStart: '11:00',
-    pheraEnd: '13:00',
+    pheraEnd: '14:00',
     budgetTotal: 2000000,
     guestCountCore: 180,
     guestCountReception: 650,
@@ -59,8 +59,8 @@ window.W = window.W || {};
       blurb: 'A haldi for each of us, then one together, with dhol and a shower of flowers. Lunch is served right beside it, so come as you are.',
       blurbHi: 'पहले हम दोनों की अलग-अलग हल्दी, फिर एक साथ — ढोल और फूलों की बौछार के साथ। भोजन वहीं पास में परोसा जाएगा, तो जैसे हैं वैसे ही आइए।',
       date: '2027-02-01',
-      start: '11:00',
-      end: '15:30',
+      start: '12:00',
+      end: '16:00',
       area: 'The lawn, Hotel Khumani', areaHi: 'लॉन, होटल खुमानी',
       guests: 180,
       dressCode: 'Yellow & marigold orange · cottons', dressHi: 'पीला और गेंदा-नारंगी · सूती कपड़े',
@@ -69,10 +69,10 @@ window.W = window.W || {};
       perPlate: 475,
       guarantee: 170,
       summary:
-        'The hotel opens to our guests at 08:00, ten rooms are held from the night of 31 January for early arrivals, and the haldi starts at 11:00 so everyone can check in, eat and dress without rushing. Lunch is served beside the haldi lawn from 13:30, so nobody has to change first. The budget line still assumes a ₹475 brunch; a full lunch will cost more — re-cost it with the caterer.',
+        'The hotel opens to our guests at 08:00, ten rooms are held from the night of 31 January for early arrivals, and the haldi starts at 12:00 so everyone can check in, eat and dress without rushing. Lunch is served beside the haldi lawn from 14:00, so nobody has to change first. The budget line still assumes a ₹475 brunch; a full lunch will cost more — re-cost it with the caterer.',
       ops: [
         ['08:00', 'Welcome desk hands out keys in arrival order. 2 staff per 100 guests, luggage runners on standby, and a bag-hold counter for anyone whose room is not ready.'],
-        ['15:30', 'Lawn reset for the evening: strip the haldi décor, build the stage, the folk-act floor and the dinner counters by 18:30.']
+        ['16:00', 'Lawn reset for the evening: strip the haldi décor, build the stage, the folk-act floor and the dinner counters by 18:30.']
       ],
       decor: [
         'Marigold and genda torans throughout',
@@ -145,7 +145,7 @@ window.W = window.W || {};
       blurbHi: 'साढ़े नौ बजे बारात, साढ़े दस बजे वरमाला और ग्यारह बजे से फेरे। दोपहर के भोजन के बाद, दिन की रोशनी में विदाई।',
       date: '2027-02-02',
       start: '09:30',
-      end: '15:00',
+      end: '16:00',
       area: 'The lawn — mandap', areaHi: 'लॉन — मंडप',
       guests: 180,
       dressCode: 'Traditional · pastels and ivory for the day', dressHi: 'पारंपरिक · दिन के लिए पेस्टल और आइवरी',
@@ -153,13 +153,13 @@ window.W = window.W || {};
       decorBudget: 110000,
       perPlate: 550,
       guarantee: 180,
-      muhurat: '11:00 – 13:00',
+      muhurat: '11:00 – 14:00',
       summary:
-        'The bride\u2019s family begin with Ganesh puja at 07:00 and the tel ceremony at 07:30, which is why the varmala is 10:30 rather than 10:00: bridal hair and makeup needs about three hours, plus a hair wash after the oil. Ask the pandit to confirm the muhurat in writing — published panchangs list the 2 February vivah muhurat from 17:47 (Delhi), and Abhijit muhurat in Udaipur is about 12:26–13:10. Lunch runs until 15:00 and vidaai is at 15:00, then a reception hosted by the groom\u2019s family.',
+        'The bride\u2019s family hold Dev Bethani, the Ganesh puja, at 08:00 on 1 February, and the tel ceremony at 07:30 on 2 February. Bridal hair and makeup needs about three hours after the oil, which is why the varmala is 10:30 rather than 10:00. Ask the pandit to confirm the muhurat in writing — published panchangs list the 2 February vivah muhurat from 17:47 (Delhi), and Abhijit muhurat in Udaipur is about 12:26–13:10. Lunch runs until 16:00 and vidaai is at 16:00, then a reception hosted by the groom\u2019s family.',
       ops: [
         ['05:00', 'Décor team completes the mandap. The structure goes up overnight while the after-party is in the banquet hall; flowers dressed from 05:00, signed off by 08:00.'],
         ['07:45', 'Bride\u2019s hair and makeup 07:45–10:30, straight after the tel and a hair wash. Groom ready by 09:00, sehra by 09:10.'],
-        ['15:00', 'Lawn reset from mandap to reception — 650 seated — finished by 18:30.']
+        ['16:00', 'Lawn reset from mandap to reception — 650 seated — finished by 18:30.']
       ],
       decor: [
         'The hero setup — do not cut this',
@@ -271,7 +271,7 @@ window.W = window.W || {};
       where: ['Hotel Maple Residence, Sector-5', 'होटल मैपल रेजिडेंस, सेक्टर-5'],
       note: ['Henna, music, and sweet memories in the making.',
         'मेहंदी, संगीत, और बनती हुई प्यारी यादें।'] },
-    { id: 'sagaai', date: '2027-01-31', start: '18:00', key: true, art: 'sagaai', alarm: 20, sheet: 'sangeet',
+    { id: 'sagaai', date: '2027-01-31', start: '16:00', key: true, art: 'sagaai', alarm: 20, sheet: 'sangeet',
       t: ['Sagaai', 'सगाई'],
       where: ['Hotel Khumani, Bhuwana', 'होटल खुमानी, भुवाणा'],
       note: ['With the grace of our elders and love in our hearts, two families come together as one—join us for the Sagaai ceremony.',
@@ -287,7 +287,12 @@ window.W = window.W || {};
       where: ['The hotel restaurant', 'होटल का रेस्तराँ'],
       note: ['Eat before you change for the haldi.', 'हल्दी के कपड़े पहनने से पहले नाश्ता कर लीजिए।'],
       ops: 'Published as closing at 10:30. Keep it open quietly until 11:30 for late arrivals — do not announce it.' },
-    { id: 'haldi', fn: 'haldi', date: '2027-02-01', start: '11:00', end: '13:30', key: true, art: 'haldi', alarm: 30,
+    { id: 'ganesh', fn: 'haldi', date: '2027-02-01', start: '08:00', end: '09:00', art: 'ganesh', who: 'bride', side: 'bride',
+      t: ['Dev Bethani', 'देव बेठनी'],
+      where: ['With the bride’s family', 'वधू पक्ष के साथ'],
+      note: ['Ganesh puja with Mahak’s family — a sacred start to the wedding days.',
+        'महक के परिवार के साथ गणेश पूजा — विवाह के दिनों की पवित्र शुरुआत।'] },
+    { id: 'haldi', fn: 'haldi', date: '2027-02-01', start: '12:00', end: '14:00', key: true, art: 'haldi', alarm: 30,
       t: ['Haldi', 'हल्दी'],
       where: ['The lawn', 'लॉन'],
       note: ['A splash of yellow, a dash of love, and a morning full of madness.',
@@ -295,12 +300,12 @@ window.W = window.W || {};
       role: {
         groom: ['Our family does Vaibhav’s haldi first, then joins Mahak’s family for one together.', 'पहले हमारा परिवार वैभव को हल्दी लगाएगा, फिर महक के परिवार के साथ मिलकर एक साथ हल्दी।']
       } },
-    { id: 'lunch1', fn: 'haldi', date: '2027-02-01', start: '13:30', end: '15:30', meal: true,
+    { id: 'lunch1', fn: 'haldi', date: '2027-02-01', start: '14:00', end: '16:00', meal: true,
       t: ['Lunch', 'दोपहर का भोजन'],
       where: ['Beside the haldi lawn', 'हल्दी वाले लॉन के पास'],
       note: ['Served right there, so nobody has to change first.', 'वहीं परोसा जाएगा — पहले कपड़े बदलने की ज़रूरत नहीं।'],
       ops: 'Towels and a wash station at the lawn edge.' },
-    { id: 'rest1', date: '2027-02-01', start: '15:30', end: '19:00', sheet: 'haldi', who: 'stay', planner: true,
+    { id: 'rest1', date: '2027-02-01', start: '16:00', end: '19:00', sheet: 'haldi', who: 'stay', planner: true,
       t: ['Rest', 'विश्राम'],
       where: ['Your room · the rooftop pool', 'आपका कमरा · छत का स्विमिंग पूल'],
       note: ['Wash off the haldi, rest, and dress for the evening. Sunset is at 6:19.',
@@ -327,10 +332,6 @@ window.W = window.W || {};
         'रात अभी जवान है—अंदर आइए, एक ख़ास आफ़्टर-पार्टी के लिए, रात 12 बजे तक।'],
       ops: 'No bar. The DJ moves from the lawn rig to the banquet hall; tea, coffee and late-night snacks from 21:45.' },
 
-    { id: 'ganesh', fn: 'phere', date: '2027-02-02', start: '07:00', end: '09:00', art: 'ganesh', who: 'bride', side: 'bride',
-      t: ['Ganesh Puja', 'गणेश पूजा'],
-      where: ['With the bride’s family', 'वधू पक्ष के साथ'],
-      note: ['Shree Ganeshaya Namah: A sacred start to forever.', 'श्री गणेशाय नमः — हमेशा के लिए एक पवित्र शुरुआत।'] },
     { id: 'tel', fn: 'phere', date: '2027-02-02', start: '07:30', end: '08:00', who: 'bride', side: 'bride', planner: true,
       t: ['Tel ceremony', 'तेल की रस्म'],
       where: ['With the bride’s family', 'वधू पक्ष के साथ'],
@@ -372,17 +373,17 @@ window.W = window.W || {};
       t: ['Varmala', 'वरमाला'],
       where: ['The lawn — the stage', 'लॉन — मंच'],
       note: ['Garlands, a shower of petals — and a great deal of cheering.', 'वरमाला, फूलों की बौछार — और ख़ूब तालियाँ।'] },
-    { id: 'phere', fn: 'phere', date: '2027-02-02', start: '11:00', end: '13:00', key: true, art: 'phere', alarm: 20, seated: '10:55',
+    { id: 'phere', fn: 'phere', date: '2027-02-02', start: '11:00', end: '14:00', key: true, art: 'phere', alarm: 20, seated: '10:55',
       t: ['Phere', 'फेरे'],
       where: ['The mandap, on the lawn', 'लॉन पर सजा मंडप'],
       note: ['Kanyadaan, seven pheras, sindoor, and the mangalsutra—witness the sacred rituals that unite them forever. The muhurat waits for none, so please be seated on time.',
         'कन्यादान, सात फेरे, सिंदूर और मंगलसूत्र—वे पवित्र रस्में देखिए जो उन्हें सदा के लिए जोड़ती हैं। मुहूर्त किसी की प्रतीक्षा नहीं करता, इसलिए कृपया समय पर अपना स्थान ग्रहण कर लें।'],
       ops: 'Pandit to confirm the muhurat in writing. Published panchangs list the 2 Feb vivah muhurat from 17:47 (Delhi); Abhijit muhurat in Udaipur is about 12:26–13:10. Time the pheras themselves inside the window he gives.' },
-    { id: 'lunch2', fn: 'phere', date: '2027-02-02', start: '13:00', end: '15:00', meal: true,
+    { id: 'lunch2', fn: 'phere', date: '2027-02-02', start: '14:00', end: '16:00', meal: true,
       t: ['Wedding lunch', 'विवाह का भोज'],
       where: ['Beside the mandap', 'मंडप के पास'],
       note: ['Served as the pheras close.', 'फेरे संपन्न होते ही भोजन।'] },
-    { id: 'vidaai', fn: 'phere', date: '2027-02-02', start: '15:00', key: true, art: 'vidaai', alarm: 15,
+    { id: 'vidaai', fn: 'phere', date: '2027-02-02', start: '16:00', key: true, art: 'vidaai', alarm: 15,
       t: ['Vidaai', 'विदाई'],
       where: ['The hotel porch', 'होटल का पोर्च'],
       note: ['A loving farewell and a million blessings for the journey ahead.',
@@ -390,8 +391,8 @@ window.W = window.W || {};
       role: {
         groom: ['Vaibhav’s mother welcomes Mahak home with the griha pravesh, at the family suite.', 'वैभव की माँ परिवार के सुइट में गृह प्रवेश कराकर महक का स्वागत करेंगी।']
       },
-      ops: 'Decorated car or doli at the porch by 14:45; a thali of rice for the bride; the groom\u2019s mother ready for griha pravesh at the family suite.' },
-    { id: 'rest2', date: '2027-02-02', start: '15:00', end: '19:00', sheet: 'phere', who: 'stay', planner: true,
+      ops: 'Decorated car or doli at the porch by 15:45; a thali of rice for the bride; the groom\u2019s mother ready for griha pravesh at the family suite.' },
+    { id: 'rest2', date: '2027-02-02', start: '16:00', end: '19:00', sheet: 'phere', who: 'stay', planner: true,
       t: ['Rest', 'विश्राम'],
       where: ['Your room', 'आपका कमरा'],
       note: ['Rest before the reception. It turns cold after dark — bring a shawl.',
@@ -589,7 +590,7 @@ window.W = window.W || {};
     { risk: 'Outdoor loudspeakers must stop at 22:00', action: 'Noise Rules 2000, rule 5(2): after 22:00 amplified sound only in closed premises such as a banquet hall. You are running the sangeet outdoors to about 23:00 and managing it yourselves; the after-party is already indoors in the banquet hall. Udaipur police have seized equipment at weddings, so keep the volume down after 22:00.' },
     { risk: 'Night temperatures of 9–12°C', action: '12 patio heaters at ₹800–1,200/day (~₹15k for two nights, from contingency) plus shawl favours. Guests remember being cold.' },
     { risk: 'Sunset at 18:19', action: 'All outdoor daytime functions finish well before dark. Test the evening lighting at 17:00.' },
-    { risk: 'The phere muhurat', action: 'Published panchangs give the 2 Feb 2027 vivah muhurat as 17:47 onwards (Delhi). The 11:00–13:00 phere relies on the pandit — get the exact window in writing. Abhijit muhurat in Udaipur is about 12:26–13:10.' },
+    { risk: 'The phere muhurat', action: 'Published panchangs give the 2 Feb 2027 vivah muhurat as 17:47 onwards (Delhi). The 11:00–14:00 phere relies on the pandit — get the exact window in writing. Abhijit muhurat in Udaipur is about 12:26–13:10.' },
     { risk: 'Guests late to the moments that cannot move', action: 'Published times never overlap; breakfasts close before the next event on paper and stay open quietly. The folk evening and the baraat are deliberate soft starts. Calendar reminders go out 15–30 minutes before each key event.' },
     { risk: 'Drone airspace near Dabok airport and the lakes', action: 'Confirm a DGCA-compliant registered drone and get written venue clearance.' },
     { risk: 'Unseasonal rain', action: 'Written confirmation the venue can move 180 (sangeet) and 650 (reception) indoors.' },
@@ -736,7 +737,7 @@ window.W = window.W || {};
      The planner dashboard lists these and the smoke test counts them, so a
      guess cannot quietly become a fact. Remove a line once it is confirmed. */
   const toConfirm = [
-    { what: 'Phere muhurat', detail: 'Pandit to confirm 11:00–13:00 on 2 Feb for Udaipur in writing. Published panchangs list the vivah muhurat from 17:47; Abhijit muhurat is about 12:26–13:10.' },
+    { what: 'Phere muhurat', detail: 'Pandit to confirm 11:00–14:00 on 2 Feb for Udaipur in writing. Published panchangs list the vivah muhurat from 17:47; Abhijit muhurat is about 12:26–13:10.' },
     { what: 'Family help-desk numbers', detail: 'The site shows the hotel reception for now. Add one number per side.' },
     { what: 'Where each event happens inside Khumani', detail: 'Fixed: the haldi, sagaai and sangeet on the lawn, and the after-party in the banquet hall from 23:00. Not decided: the phere, on the rooftop or in the garden; the site says "the lawn" until then. Confirm the reception, the lunches and the vidaai at the porch with the hotel.' },
     { what: 'A second hotel past 170 staying guests', detail: 'Khumani\u2019s 50 rooms hold about 170 people. If more need a room, book a hotel near the Bhuwana Bypass for the overflow and set each moved party\u2019s Hotel in their guest record, so their guest page shows it. The invitation does not mention a second hotel.' },
